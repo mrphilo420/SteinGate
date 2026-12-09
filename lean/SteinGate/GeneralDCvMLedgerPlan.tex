@@ -1,0 +1,2024 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable}
+\usepackage{threeparttablex}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tikz-cd}
+\usepackage{enumitem}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55\baselineskip}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black}
+
+\definecolor{lowgreen}{RGB}{27,115,72}
+\definecolor{mediumorange}{RGB}{178,95,0}
+\definecolor{highred}{RGB}{158,35,35}
+\definecolor{leanblue}{RGB}{36,78,120}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\I}{\mathcal I}
+\newcommand{\E}{\mathbb E}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\ip}[2]{\left\langle#1,#2\right\rangle}
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\low}{\textcolor{lowgreen}{\textbf{low risk}}}
+\newcommand{\medium}{\textcolor{mediumorange}{\textbf{medium risk}}}
+\newcommand{\high}{\textcolor{highred}{\textbf{high risk}}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newtheorem{theorem}{Target theorem}[section]
+\newtheorem{lemma}[theorem]{Target lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{milestone}[theorem]{Completion criterion}
+
+\title{General-$d$ Origin-Invariant CvM Dependency Ledger\\
+Closure Record and Remaining Numerical Item}
+\author{Implementation record for \lean{lean/SteinGate/CvM}}
+\date{October 29, 2026 (revised November 4, 2026)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document records the general-$d$ origin-invariant Cram\'er--von Mises
+dependency ledger.  As of October 29, 2026, Lean checks the statistical path:
+the finite statistic and reflection
+invariance, the raw empirical process and exact quadratic identity, the full
+untruncated null limit, the compact positive self-adjoint covariance
+operator, the countable summable nonzero spectrum, mutually independent
+standard KL coordinates, the weighted chi-square law, an explicit positive
+spectral coordinate and atomless null law, exact critical values, and
+unconditional fixed-alternative consistency.  \lean{GeneralDCvMTest.lean}
+packages a measurable reflection-invariant rejection rule with asymptotic
+null size $\alpha$ and an unconditional fixed-alternative power theorem
+\lean{rejectCvM_consistent_full} composing \lean{CvMConsistencyFull.lean}'s
+proved (not assumed) a.s.\ divergence; the concrete-positivity discharge
+\lean{popOmegaBarSqDFull_pos_of_dirac} and the bundled public capstone
+\lean{rejectCvM_consistent_of_dirac} are also closed.  The
+spectral-computational capstone
+\lean{CvMEvenMixedGalerkin.lean} is closed: under the fixed convention
+$m = 4^{K}$ the pilot $d=2,\,K=1,\,m=4,\,N=2^{d}m^{d}=64,\,r=32$ compiles
+sorry-free with three headline theorems
+(\lean{d2_headBasisActiveReal_orthonormal}, \lean{d2_head_tail_le_exp},
+\lean{d2_composed_tail_bound}).  The orthonormality certificate
+\lean{d2_headBasisFin_orthonormal} is now a structural entrywise proof
+(no \lean{native_decide}: the $j=k$ case via \lean{Finset.sum_eq_single} on the
+lifted index and the $j\ne k$ case via \lean{Finset.sum_eq_zero}), so all eight
+headline declarations depend only on the standard axioms
+(\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}), verified by
+\texttt{\#print axioms} on all eight.  The Obligation~\#11 quantile-grid thread
+(\lean{CvMQuantileGridNotLipschitz}, \lean{CvMQuantileRoundConsistency},
+\lean{CvMCornerRoundConsistency}, \lean{CvMCornerRoundConsistencySymm}) compiles
+sorry-free against a restored empirical-side \lean{cumF}/\lean{ceil_bracket}
+module (\lean{CvMQuantileBucketEmpirical.lean}).  The headline declarations
+build without \lean{sorry} and use \lean{propext}, \lean{Classical.choice}, and
+\lean{Quot.sound}.  The Lake package, pinned toolchain and manifest, CI, and
+repository metadata are in place.  Since that audit the general-$d$ trace identity was formally closed
+(\lean{CvMTraceDiagonal.tsum_eigVal_eq}: $\sum_p\lambda_p=2^{-d}-3^{-d}$) and a
+larger $d=2$, $K=3$ head-basis certificate was added
+(\lean{CvMGalerkinD2K3Certificate.lean}: $m=64$, $N=16384$, $r=32$).  The Lean
+assembly of the $12\times64$ per-cell weighted-$\chi^2_1$ mass brackets of
+item 12.21c is also closed (2026-11-04); on the 64-cell pilot the resulting
+bracket is valid but vacuous, so a useful numeric critical-value interval
+still needs a finer Gaussian-CDF or $N=24000$ instance.  The post-closure
+state is tagged \texttt{general-d-cvm-test-statistical-closure-2026-11-02}
+(full build clean; the axiom audit passes on the standard three axioms).
+\end{abstract}
+
+\tableofcontents
+
+\section{Current boundary and guiding principle}
+
+Lean now checks the statistical argument:
+\begin{itemize}[leftmargin=2em]
+  \item the finite statistic and its $O(n^2)$ formula;
+  \item all-corner finite-dimensional Gaussian convergence;
+  \item the projective Gaussian process;
+  \item increment bounds, chaining, and asymptotic equicontinuity;
+  \item outer weak convergence for a process relativized at a base index;
+  \item finite clipped quadratic pushforwards;
+  \item formal reflection invariance of the full finite statistic;
+  \item the bounded, self-adjoint, positive, compact $L^2$ covariance
+  operator;
+  \item a countable orthonormal family spanning the nonzero eigenspaces and a
+  summable nonnegative eigenvalue family;
+  \item a jointly measurable Gaussian modification, its fixed-coordinate
+  second moments, and almost-sure finiteness of its squared $L^2$ norm;
+  \item a total $L^2$ representative whose map from the Gaussian path space
+  is almost-everywhere strongly measurable;
+  \item general cross second moments of the Gaussian modification and
+  measurable raw KL coordinate maps;
+  \item the generic covariance identity
+  $\E[\ip{\widehat G}{f}\ip{\widehat G}{g}]=\ip{T_df}{g}$ and the resulting
+  diagonal KL-coordinate covariance matrix;
+  \item a scalar Gaussian $L^1$-limit theorem and a static Cram\'er--Wold
+  Gaussian-law identification theorem;
+  \item mean-square convergence of the finite dyadic $L^2$ approximants,
+  with projected $L^2$ and $L^1$ convergence;
+  \item the exact Gaussian law of every finite linear combination of the
+  projective process coordinates;
+  \item the exact centered Gaussian law of every Hilbert projection
+  $\ip{\widehat G}{f}$ and the joint multivariate Gaussian law of every finite
+  raw KL-coordinate vector;
+  \item almost-sure support of $\widehat G$ on the closed span of the nonzero
+  eigenvectors, together with the resulting pathwise Parseval identity;
+  \item a coherent measurable family of mutually independent normalized KL
+  coordinates and the almost-sure measurable weighted-series identity
+  $\norm{\widehat G}^2=\sum_p\lambda_pZ_p^2$;
+  \item one-dimensional and odd multi-index eigenpairs;
+  \item an explicit positive odd-mode $L^2$ eigenvector, nonempty KL index,
+  atomless weighted chi-square law, and exact critical values;
+  \item the full grid/clipping limit
+  \lean{cvm_normStat_tendsto_limitQuadratic} and spectral identification
+  \lean{cvm_normStat_tendsto_weightedChiSquare};
+  \item the law-defined population functional \lean{popOmegaBarSqDFull}, the
+  unconditional convergence theorem
+  \lean{omegaBarSqD_tendsto_popOmegaBarSqD_ae}, and fixed-alternative power;
+  \item the measurable rejection predicate \lean{rejectCvM}, reflection
+  invariance, exact asymptotic size, and a closed unconditional power chain.
+\end{itemize}
+
+Items 0--11 below are closed.  Their original proof routes provide a
+maintenance record.  The spectral-computational layer is closed through item 12.25; item
+12.21c's Lean assembly is closed, but its 64-cell pilot bracket is vacuous.
+
+The recommended dependency order is
+\[
+\begin{tikzcd}[column sep=small,row sep=large]
+\text{finite statistic} \arrow[r] &
+\text{raw process} \arrow[r] &
+\text{quadratic null limit} \\
+\text{$L^2$ operator} \arrow[r] &
+\text{KL weighted law} \arrow[r] \arrow[u] &
+\text{critical values and test} \arrow[u] \\
+& \text{unconditional consistency} \arrow[ur] &
+\end{tikzcd}
+\]
+
+The diagram records the closed statistical chain.  The explicit even/mixed
+Galerkin project branches from the abstract spectrum; its certified
+finite-rank route is closed except for the concrete histogram data.
+
+\subsection*{Post-closure audit findings}
+
+The earlier mirror audit is no longer authoritative.  The active worktree has
+closed the statistical chain, Galerkin infrastructure through item 12.22c3,
+the step-coordinate Gaussian law, the $d=1$ regression certificate,
+\lean{log_one_sub_le}, \lean{log_one_sub_le_sharp},
+\lean{singleWeightedChiSq_mgf_le}, \lean{le_weightOpNorm}, and
+\lean{weightedChiSq_mgf_le}.  The operator norm is total through
+\lean{Finset.sup'} plus an explicit zero-rank branch.  The former
+\lean{longRunCovKernel_diag_bounded_placeholder} has been deleted, and
+\lean{rejectCvM_consistent_full} plus the bundled public capstone
+\lean{rejectCvM_consistent_of_dirac} (discharging positivity via
+\lean{popOmegaBarSqDFull_pos_of_dirac}) are now in
+\lean{GeneralDCvMTest.lean}; targeted \lean{lake build} of
+\lean{CvMEvenMixedGalerkin} + \lean{GeneralDCvMTest} exits 0 on the pinned
+toolchain \lean{leanprover/lean4:v4.34.0-rc2}, sorry-free, and all three
+item-13 declarations verify by \texttt{\#print axioms} to depend only on
+\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}.  The optimized
+tail theorem, the generic certificate theorem, and the concrete residual
+certificate are closed (items 12.23 and 12.25), so the earlier roadmap
+inventory is obsolete.
+
+Packaging is in place: \lean{lean/SteinGate} is the canonical source tree
+(\lean{lakefile.toml} sets \lean{srcDir = "lean"}), every module is tracked,
+the toolchain and Lake manifest are pinned, CI builds the library and checks
+the capstone axiom footprints, and README, MIT license, citation, and
+contribution metadata exist.  There is deliberately no \lean{SteinGate.lean}
+aggregator: the Lake glob is the package root (see \texttt{AGENTS.md}).  The
+\lean{Caratheodory} folder is now free of proof holes, and so is
+\lean{MassartDudley/MassartTheorem1.lean} (closed as
+\lean{massart_theorem1_all_eps}); a text scan of \lean{lean/SteinGate} now
+finds no tactic-position \lean{sorry} or \lean{admit}.
+
+\section{Immediate closure order}
+
+The detailed execution record is maintained in \texttt{OPEN\_OBLIGATIONS.md}.
+The controlling order is:
+\begin{enumerate}[leftmargin=2em]
+  \item audit the active worktree, record its commit/toolchain/manifest, and
+  build \lean{CvMResidualConcentration.lean} and
+  \lean{GeneralDCvMTest.lean} --- \textbf{done};
+  \item close the generic concentration chain---centered-MGF bridge,
+  Laurent--Massart tail bound, and generic certificate theorem---then
+  construct the final concrete residual certificate in the $d=2$ module ---
+  \textbf{done} (items 12.23 and 12.25);
+  \item fix the convention $m=4^{K}$ and build the
+  $d=2,\,K=1,\,m=4,\,N=2^{d}m^{d}=64,\,r=32$ pilot certificate ---
+  \textbf{done}; the pilot compiles sorry-free in
+  \lean{CvMGalerkinD2Certificate.lean} + \lean{CvMEvenMixedGalerkin.lean};
+  \item generate and verify the concrete weighted-$\chi^2$ histogram arrays
+  and exact NTT/CRT convolution artifacts --- the NTT/CRT chain is
+  \textbf{done}; the rational $12\times64$ data of item 12.21c is generated
+  (2026-11-02) and its Lean assembly is \textbf{done} (2026-11-04), though the
+  pilot bracket is vacuous;
+  \item compose the residual, head-tail, continuum, and histogram bounds in
+  \lean{CvMEvenMixedGalerkin.lean} --- \textbf{done at the theorem level}
+  (the composed tail bound); a useful numeric critical-value interval still
+  needs a non-vacuous item-12.21c instance;
+  \item close the public test and mixing-scope capstones, with accurate
+  headers and \texttt{\#print axioms} records --- \textbf{done} (items 13
+  and 14); and
+  \item package after mathematical closure, run one full project build,
+  verify artifact hashes, and tag the release --- packaging and CI are
+  \textbf{done}; the post-closure tag \texttt{general-d-cvm-test-statistical-closure-2026-11-02} is pushed.
+\end{enumerate}
+
+The generic residual module was closed independently of the concrete matrix.
+The $K=1$ pilot keeps the dense matrix at $64\times64$.  For larger $K$, do
+not materialize a dense $16384\times16384$ rational matrix; use the closed-form
+entry oracle, block or streamed products, and certificate data limited to what
+the Lean verifier actually consumes.
+
+\subsection*{Historical record of resolved conjectures}
+
+This subsection records the conjectures that guided Work Package 7.  All of
+them are now resolved; the items are retained because they explain the proof
+route, not because they remain open.
+
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Resolved: the original logarithm lemma was too weak for the
+  advertised constants.}  From
+  \[
+    -\log(1-x)\le x+x^2,
+    \qquad 0\le x\le\tfrac12,
+  \]
+  one obtains only a local centered-MGF estimate of the form
+  $2\lambda^2\sum_i\theta_i^2$ with
+  $\lambda\le(4\norm{\theta}_{\rm op})^{-1}$.  Direct optimization naturally
+  gives weaker constants than
+  $2\sqrt{\sum_i\theta_i^2t}+2\norm{\theta}_{\rm op}t$.
+  The likely necessary lemma is the sharper remainder bound
+  \[
+    -\log(1-x)-x
+      \le \frac{x^2}{2(1-x)},
+    \qquad 0\le x<1.
+  \]
+  This conjecture is now proved as \lean{log_one_sub_le_sharp} by applying the
+  FTC to
+  $x^2/(2(1-x))+\log(1-x)+x$.  The exact denominator needed by the
+  Laurent--Massart optimization is therefore available.
+
+  \item \textbf{A centered-MGF bridge should isolate all transcendental
+  algebra.}  Add an intermediate theorem of the form
+  \[
+  \E\exp\!\left(\lambda
+       (Q_\theta-\operatorname{tr}\theta)\right)
+    \le
+  \exp\!\left(
+       \frac{\lambda^2\operatorname{tr}(\theta^2)}
+            {1-2\lambda\norm{\theta}_{\rm op}}
+       \right).
+  \]
+  It should follow by applying the sharp logarithm remainder to
+  $x_i=2\lambda\theta_i$ and bounding each denominator by
+  $1-2\lambda\norm{\theta}_{\rm op}$.  Conjecture: once this bridge compiles,
+  the final probability theorem becomes mostly monotonicity and field
+  algebra rather than product/rpow manipulation.
+
+  \item \textbf{The exact optimizer is Lean-manageable after a zero-variance
+  split.}  Put
+  $V=\sum_i\theta_i^2$, $M=\norm{\theta}_{\rm op}$ and, for $V>0$, choose
+  \[
+    \lambda=\frac{\sqrt t}{\sqrt V+2M\sqrt t}.
+  \]
+  Then $0<\lambda<(2M)^{-1}$ when $M>0$, and substitution into the centered
+  MGF exponent gives exactly $-t$ at threshold
+  $2\sqrt{Vt}+2Mt$.  Conjecture: the robust Lean proof splits first on
+  $V=0$, proves all weights vanish in that branch, and uses named denominator
+  and square-root identities in the positive branch.  Splitting only on
+  $M=0$ is less convenient because the optimizer itself is controlled by
+  $\sqrt V$.
+
+  \item \textbf{The strict event causes only an interface conversion.}
+  The Chernoff theorem is expected to bound an event written with
+  $a\le Q_\theta$, whereas the public theorem uses $Q_\theta>a$.  Conjecture:
+  one initial \lean{measure_mono} step from the strict event to the weak event
+  removes this mismatch; no atomlessness theorem is needed for the
+  concentration bound.
+
+  \item \textbf{Resolved by changing the implementation: fold typeclasses are
+  unnecessary.}  \lean{weightOpNorm} now uses \lean{Finset.sup'} in the
+  nonempty-rank branch and zero in the empty-rank branch;
+  \lean{le_weightOpNorm} is closed with \lean{Finset.le_sup'}.  Correct the
+  docstring: for arbitrary signed weights the definition is the nonempty
+  maximum, not literally $\max(0,\max_i\theta_i)$.  Under the nonnegativity
+  hypothesis used here, the intended operator-norm interpretation is valid.
+
+  \item \textbf{Concrete residual eigenvalues need not be executable data.}
+  The residual covariance is a finite positive semidefinite operator.  Its
+  eigenvalue family may be chosen noncomputably by the finite spectral
+  theorem, while the certificate supplies exact rational upper bounds for
+  trace, squared trace, and operator norm.  Conjecture: item 12.22c3 need not
+  calculate every residual eigenvalue; it needs only prove that these three
+  rational quantities dominate the spectral invariants and that the
+  resulting noncomputable weight family represents the residual law.  This
+  would substantially reduce the concrete certificate burden.
+
+  \item \textbf{The pilot is a plumbing test, not the final numerical
+  certificate.}  The earlier analysis used a $J$-indexed mesh and considered
+  $J=3$ ($N=256$).  The final convention is $m=4^{K}$, with the $K=1$ pilot at
+  $m=4$, $N=64$, $r=32$.  Larger $K$ is a runtime and certificate-size
+  question; it is not a mathematical obstruction.  The implementation should
+  scale through streamed matrix--head products rather than a dense rational
+  matrix.
+\end{enumerate}
+
+\begin{milestone}
+\textbf{Achieved.}  The centered-MGF bridge, the optimized tail theorem, and
+the generic certificate theorem are closed, and the concrete $d=2$, $K=1$
+pilot is built.  The remaining numerical work is a non-vacuous finite-grid
+instance of item 12.21c.
+\end{milestone}
+
+\section{Work package 0: consolidate shared infrastructure}
+
+\textbf{Risk:} \low.
+
+Several important facts are duplicated as file-private lemmas in the scalar,
+vector, all-corner, and projective-family files.  Before extending the chain,
+move them into a small public module, for example
+\lean{CvMCoreMeasure.lean}:
+\begin{itemize}[leftmargin=2em]
+  \item the factorization of restricted cube volume as a product measure;
+  \item measurability of corner indicators;
+  \item their means and cross-moments;
+  \item $0\le F_c(x)\le1$;
+  \item cube volume $1$ and the probability-measure instance;
+  \item the exact cardinality $|\C_d|=2^d$.
+\end{itemize}
+
+The public API should include declarations of the following shape:
+\begin{center}
+\lean{unitCube_restrict_eq_pi}, \lean{measurable_cvmInd},\\
+\lean{integral_cvmInd_eq_cornerCdf},
+\lean{integral_cvmInd_mul_eq_crossPairProb}.
+\end{center}
+
+The name and placeholder cleanup produced these changes:
+\begin{itemize}[leftmargin=2em]
+  \item the former \lean{cvm_trace_formula} pointwise bound is named
+  \lean{tensorEigenval_le_trace_bound};
+  \item the vacuous \lean{True}-valued
+  \lean{cvmIntegralOperator_real_eigenvalues} placeholder has been removed;
+  \item ensure module headers distinguish proved results, removed false
+  statements, and prospective spectral claims.
+\end{itemize}
+
+\begin{milestone}
+All later work imports one public measure/moment module; no new proof copies a
+private \lean{mean_indicator}, \lean{pairProb}, or cube-product lemma.
+\end{milestone}
+
+\section{Work package 1: formal reflection invariance}
+
+\textbf{Status:} \textbf{closed}.  The headline declaration and file are
+\begin{center}
+\lean{omegaBarSqD_reflection_invariant},\\
+\lean{GeneralDCvMReflectionInvariance.lean}.
+\end{center}
+
+Create \lean{GeneralDCvMReflectionInvariance.lean}.  Mathematically, define
+\begin{align*}
+(c\mathbin{\oplus}b)_k
+  &:=\operatorname{xor}(c_k,b_k),\\
+(R_bx)_k
+  &:=\begin{cases}1-x_k,&b_k=1,\\x_k,&b_k=0,\end{cases}\\
+(R_bX)_i&:=R_b(X_i).
+\end{align*}
+Use the Lean declarations \lean{xorCorner}, \lean{reflectPoint}, and
+\lean{reflectSample} for these three operations.
+
+The key point is to avoid a large multivariate change-of-variables proof.
+Use the already-proved computing formula instead.
+
+\begin{lemma}[Coordinate reflection identity]
+For every $b,c,a,k$,
+\[
+r_c(R_ba)_k=r_{c\oplus b}(a)_k.
+\]
+Lean target: \lean{reflectCoord_reflectPoint}.
+\end{lemma}
+
+This gives
+\begin{align*}
+A_c(R_ba,R_bb)&=A_{c\oplus b}(a,b),\\
+B_c(R_ba)&=B_{c\oplus b}(a).
+\end{align*}
+Prove that cube membership is preserved and apply
+\lean{cvmAtCorner_computing_formula} to obtain
+\[
+W_{n,c}^2(R_bX)=W_{n,c\oplus b}^2(X).
+\]
+Finally reindex the finite corner sum by the involution
+$c\mapsto c\oplus b$.
+
+\begin{theorem}[Reflection invariance]
+Proposed signature:
+\begin{center}
+\lean{omegaBarSqD_reflection_invariant}
+\end{center}
+with hypotheses \lean{InCube X} and conclusion
+\[
+\bar\omega_{n,d}^{\,2}(R_bX)=\bar\omega_{n,d}^{\,2}(X).
+\]
+\end{theorem}
+
+\textbf{Tests.}  Add specializations for $d=1$ and $d=2$ and verify that the
+$d=2$ result agrees with \lean{omegaBarSqD_eq_zimmerman_eq3}.
+
+\begin{milestone}
+The main study may replace its paper-level reflection proof by a citation to
+a kernel-checked theorem.
+\end{milestone}
+
+\section{Work package 2: remove the consistency hypothesis}
+
+\textbf{Status: closed August 3, 2026.}  The explicit \lean{hconv}
+assumption is removed by
+\lean{CvMCornerBracketing.lean},
+\lean{CvMCornerGlivenkoCantelli.lean}, and
+\lean{CvMConsistencyFull.lean}.  Supporting endpoint results were added to
+\lean{CvMQuantileGrid.lean}, and
+\lean{CvMConsistency.lean} now exposes
+\lean{tendstoProb_of_ae_divergence} for reuse.  The implemented population
+functional is \lean{popOmegaBarSqDFull P}, built from the law $P$;
+the old \lean{popOmegaBarSqD d F} remains compatibility infrastructure.
+
+\subsection{Define the alternative model cleanly}
+
+The completed construction uses an i.i.d. sample $X_i$ with common
+probability law $P$ on the cube.
+For each corner $c$, define the population corner CDF
+\[
+F_P^c(x)=P\{a:a\preceq_c x\}.
+\]
+Do not pass an arbitrary function called $F$ unless it is tied to $P$ by this
+definition.  This eliminates consistency hypotheses that can otherwise be
+internally incompatible.
+
+\subsection{Instantiate Blum--DeHardt}
+
+The proof instantiates \lean{glivenkoCantelli_of_bracketing} from
+\lean{EmpiricalProcess/Entropy.lean}.  The function class is
+\[
+\mathcal F_d=\{a\mapsto\1\{a\preceq_c x\}:c\in\C_d, x\in[0,1]^d\}.
+\]
+The required finite brackets are built coordinatewise.  For an arbitrary
+law $P$, fixed Euclidean grids are insufficient near atoms, so use quantile
+brackets.  Reuse or generalize the order infrastructure in
+\lean{CvMQuantileGrid.lean}; at each coordinate choose lower and upper
+quantiles whose marginal mass gap is at most $\varepsilon/d$.  The union
+bound gives bracket width at most $\varepsilon$ for a $d$-orthant.
+
+The closed implementation supplies:
+\begin{itemize}[leftmargin=2em]
+  \item measurable lower and upper corner-indicator brackets;
+  \item pointwise containment of every corner indicator in a bracket;
+  \item $L^1(P)$ width bounded by the sum of coordinate slab masses;
+  \item finiteness of the product grid over $2^d$ corners.
+\end{itemize}
+
+The main output is
+\begin{center}
+\lean{cornerEdf_uniform_tendsto_ae}
+\end{center}
+stating almost-sure uniform convergence over every corner and point.
+
+\subsection{Transfer the uniform law to the statistic}
+
+For $a,b,c\in[0,1]$ the existing lemma
+\lean{abs_sq_sub_sq_le} gives
+\[
+|(a-b)^2-(c-b)^2|\le2|a-c|.
+\]
+Since the cube has volume $1$,
+\[
+|W_{n,c}^2-W_c^2(P)|
+\le2\sup_x|F_{n,c}(x)-F_P^c(x)|.
+\]
+Integrating this bound over \lean{cvmIndexMeasure d} proves
+\begin{center}
+\lean{omegaBarSqD_tendsto_popOmegaBarSqD_ae}.
+\end{center}
+
+For positivity, use one of two theorem interfaces:
+\begin{enumerate}[leftmargin=2em]
+  \item a robust statement assuming that
+  $\{x:F_P^c(x)\ne F_c(x)\}$ has positive volume for one corner;
+  \item a stronger corollary deriving positive volume from continuity of the
+  two CDFs and inequality at one point.
+\end{enumerate}
+
+The resulting convergence is fed to the reusable divergence theorem, yielding
+\lean{consistency_ae_full} and
+\lean{consistency_tendstoProb_full} without a user-supplied convergence
+hypothesis.
+
+\begin{theorem}[Unconditional fixed-alternative consistency]
+Proposed conclusion: for every fixed threshold $C$,
+\[
+P\{T_{n,d}\ge C\}\longrightarrow1
+\]
+whenever the population discrepancy is positive.
+\end{theorem}
+
+\begin{milestone}
+\textbf{Achieved.}  No public full-consistency theorem accepts \lean{hconv}
+as a user-supplied hypothesis in the i.i.d. model.
+\end{milestone}
+
+\section{Work package 3: reconstruct the unrelativized process}
+
+\textbf{Status: closed.}  \lean{CvMRawProcess.lean} supplies the raw process
+and the $\ell^\star$ anchor reconstruction, while the existing outer weak
+convergence assembly supplies the unrelativized path limit consumed by the
+quadratic argument below.
+
+The current chaining path is
+\[
+Z_n^{\ell_0}(j)=Z_n(j)-Z_n(\ell_0),
+\]
+whereas the test uses $\int Z_n(j)^2d\nu_d(j)$.  Introduce a public raw
+process in \lean{CvMRawProcess.lean}:
+\begin{align*}
+Z_n(j;\omega)
+  &=n^{-1/2}\sum_i\bigl(I_j(\omega_i)-F_j\bigr),\\
+\mathcal Z_n(\omega)(j)&=Z_n(j;\omega).
+\end{align*}
+The public declarations are \lean{cvmRawProcess} and \lean{cvmRawPath}.
+
+First prove the exact identities
+\begin{align*}
+Z_n^{\ell_0}(j)&=Z_n(j)-Z_n(\ell_0),\\
+Z_n(j)&=Z_n^{\ell_0}(j)+Z_n(\ell_0).
+\end{align*}
+Expose them as simplification lemmas connecting \lean{cvmProcessRel} and
+\lean{cvmRawProcess}.
+
+The existing all-corner finite-dimensional CLT already gives joint
+convergence of the base coordinate and any finite set of relative
+coordinates.  Package it as convergence on
+\[
+\R\times(\I_d\to\R),
+\]
+with reconstruction map $(z_0,f)\mapsto(j\mapsto f(j)+z_0)$.
+
+For tightness, no new chaining estimate is needed:
+\[
+Z_n(j)-Z_n(\ell)=Z_n^{\ell_0}(j)-Z_n^{\ell_0}(\ell).
+\]
+Asymptotic equicontinuity transfers verbatim, and the scalar CLT makes the
+base coordinate tight.  Adapt the cylinder/outer-expectation assembly in
+\lean{CvMOuterWeakConvergence.lean}; do not duplicate its analytic proof.
+
+\begin{theorem}[Raw outer weak convergence]
+Create \lean{CvMRawOuterWeakConvergence.lean} with a theorem
+\begin{center}
+\lean{cvmRawOuterWeakConvergence}
+\end{center}
+for bounded sup-norm uniformly continuous functionals of the raw path, with
+target the unrelativized continuous modification \lean{cvmLimitHat}.
+\end{theorem}
+
+\begin{milestone}
+\textbf{Achieved.}  The limit theorem consumes \lean{cvmRawPath}, not a path
+implicitly pinned to zero at $\ell_0$.
+\end{milestone}
+
+\section{Work package 4: close the full quadratic-functional limit}
+
+\textbf{Status: closed August 3, 2026.}  The central statistical obligation is
+discharged by \lean{CvMRawQuadraticIdentity.lean},
+\lean{CvMGridQuadrature.lean}, \lean{CvMRawSupTightness.lean},
+\lean{CvMQuadraticGridApproximation.lean},
+\lean{CvMLimitQuadraticConvergence.lean}, and
+\lean{CvMQuadraticLimit.lean}.  The measurable headline target is
+\lean{cvmLimitQ}; no global measurability claim for the $L^2$ norm map is
+needed.
+
+\subsection{\texorpdfstring{Expose the exact finite-$n$ identity}{Expose the exact finite-n identity}}
+
+The exact identity is packaged in \lean{CvMRawQuadraticIdentity.lean}.  It
+uses the uniform corner measure
+$\kappa_d$, the index measure $\nu_d$, and prove
+\begin{center}
+\lean{normStat_eq_integral_rawProcess_sq}
+\end{center}
+with conclusion
+\[
+n\,\bar\omega_{n,d}^{\,2}(X)
+=\int_{\I_d}\mathcal Z_n(X)(j)^2\,d\nu_d(j).
+\]
+This proof is only unfolding finite sums and the definitions of
+\lean{edf}, \lean{cvmInd}, and \lean{zimmermanAvg}; it should precede all
+approximation work.
+
+\subsection{Use grids already present in the tightness development}
+
+For a dyadic grid $J_k$ with cubature weights $w_{k,j}$, define
+\[
+Q_{k,M}(f)=\sum_{j\in J_k}w_{k,j}\,\operatorname{clip}_M(f(j))^2.
+\]
+The fixed-$(k,M)$ convergence is supplied by
+\lean{cvm_clipped_quadratic_pushforward_weak_convergence}; the remaining
+grid and clipping approximations are now packaged in the modules listed
+above.
+
+The two approximation limits require separate estimates.
+
+\paragraph{Grid error.}
+On the event that the oscillation modulus at mesh $\delta_k$ is at most
+$\eta$ and $\norm{f}_\infty\le M$,
+\[
+\left|\int\operatorname{clip}_M(f)^2d\nu_d-Q_{k,M}(f)\right|
+\le 2M\eta+\eta^2.
+\]
+Prove the deterministic inequality first, then use the existing asymptotic
+equicontinuity theorem to make its failure probability vanish uniformly in
+$n$.  Reuse \lean{fixedNet}, \lean{fixedRound}, and cube-cell volume lemmas;
+do not introduce a second unrelated grid system.
+
+\paragraph{Clip error.}
+The clip error vanishes on $\{\norm{f}_\infty\le M\}$.  Establish uniform
+supremum tightness of the raw process from:
+\begin{itemize}[leftmargin=2em]
+  \item the relative-process tightness already proved by chaining;
+  \item tightness of the base coordinate from the scalar CLT;
+  \item $\norm{Z_n}_\infty\le
+  \norm{Z_n^{\ell_0}}_\infty+|Z_n(\ell_0)|$.
+\end{itemize}
+Prove the analogous limit-process bound using the continuous modification.
+
+\paragraph{Three-limit argument.}
+For a bounded continuous test function $g$ split
+\[
+|\E g(Q(Z_n))-\E g(Q(G))|
+\]
+into pre-limit approximation, fixed-$(k,M)$ convergence, and limit-side
+approximation.  Choose $M$, then $k$, then $n$.  This order prevents circular
+use of the desired quadratic convergence.
+
+\begin{theorem}[Full quadratic null limit]
+The theorem \lean{cvm_normStat_tendsto_limitQuadratic} states, in the
+repository's outer-expectation language,
+\[
+n\bar\omega_{n,d}^2\Rightarrow
+\int_{\I_d}\widehat G(j)^2d\nu_d(j).
+\]
+Only after measurability of the limit functional is established should an
+ordinary probability-measure pushforward corollary be added.
+\end{theorem}
+
+\begin{milestone}
+\textbf{Achieved.}  The former packaging gap is replaced by the headline
+theorem \lean{cvm_normStat_tendsto_limitQuadratic}.
+\end{milestone}
+
+\section{\texorpdfstring{Work package 5: package the covariance operator on $L^2$}{Work package 5: package the covariance operator on L2}}
+
+\textbf{Status:} \low{} residual risk; \textbf{closed}.  The operator
+was developed independently of explicit eigenfunctions, as required.
+
+Create \lean{CvMIntegralOperatorLp.lean}.  Let
+\[
+H_d=L^2(\I_d,\nu_d),\qquad
+(T_df)(j)=\int K_d(j,\ell)f(\ell)d\nu_d(\ell).
+\]
+
+\subsection{Measurability and boundedness}
+
+Prove joint measurability of $K_d$.  Since $|K_d|\le1$ and $\nu_d$ is a
+probability measure, $K_d\in L^2(\nu_d\otimes\nu_d)$.  For representatives
+of $f\in H_d$, Cauchy--Schwarz gives
+\[
+\norm{T_df}_2\le\norm{K_d}_{L^2(\nu_d\otimes\nu_d)}\norm{f}_2.
+\]
+Use this to construct
+\begin{center}
+\lean{cvmCovOperator : H_d ->L[Real] H_d}.
+\end{center}
+Required well-definedness lemmas must show that almost-everywhere equal
+representatives have almost-everywhere equal images.
+
+\subsection{Self-adjointness and positivity}
+
+Lift the existing function-level Fubini identity to $L^2$:
+\[
+\langle T_df,g\rangle=\langle f,T_dg\rangle.
+\]
+For positivity, define the feature function
+$\phi_j(a)=I_j(a)-F_j$ and prove
+\[
+\langle T_df,f\rangle
+=\int_{[0,1]^d}
+  \left(\int_{\I_d}f(j)\phi_j(a)d\nu_d(j)\right)^2da\ge0.
+\]
+
+\subsection{Compactness and trace}
+
+Compactness is closed in \lean{CvMCovOperatorCompact.lean}.  The proof factors
+the operator through bounded continuous functions, proves uniform boundedness
+and equicontinuity of the image of the $L^2$ unit ball, applies
+Arzel\`a--Ascoli, and transfers compactness through the continuous
+\lean{toLp} map.  The headline result is
+\lean{cvmCovOperator_isCompactOperator}.
+
+Work Package~6 closes trace-class finiteness without deriving it from
+compactness: \lean{eigVal_summable} and
+\lean{eigVal_tsum_le_one} prove $\sum_m\lambda_m<\infty$ and
+$\sum_m\lambda_m\le1$ by Bessel's inequality and the feature-map
+factorization.  The exact identity
+\[
+\sum_m\lambda_m=\int K_d(j,j)d\nu_d(j)=2^{-d}-3^{-d}
+\]
+is now closed by \lean{CvMTraceDiagonal.tsum_eigVal_eq} (2026-11-02), via the
+Parseval trace identity and the diagonal integral; WP5 never assumed it.
+
+\begin{milestone}
+The vacuous \lean{True}-valued spectral theorem is removed, and a genuine
+positive compact self-adjoint continuous linear operator is available to all
+KL files.
+\end{milestone}
+
+\section{Work package 6: abstract spectral theorem and KL law}
+
+\textbf{Status:} the spectral theorem, Hilbert-valued Gaussian packaging,
+joint Gaussianity of finite KL vectors, kernel support, Parseval identity,
+normalized coordinates, mutual independence, and the weighted-series law are
+all \textbf{closed}.  \lean{CvMKLIndependence.lean} proves the coherent
+\lean{iIndepFun} statement, and \lean{CvMSpectralIdentification.lean}
+identifies \lean{cvmLimitQ} almost surely with the weighted chi-square series
+and transfers the null limit to that series.
+
+The pinned Mathlib spectral theorem is usable.  The completed deterministic
+outputs are:
+\begin{itemize}[leftmargin=2em]
+  \item \lean{CvMKLExpansion.lean}: compact self-adjoint spectral adapter,
+  orthogonal eigenspaces, spanning theorem, and finite-dimensional nonzero
+  eigenspaces;
+  \item \lean{CvMKLEnumeration.lean}: the countable flattened index
+  \lean{CvMKLIndex}, eigenvectors \lean{eigVec}, eigenvalues \lean{eigVal},
+  orthonormality, and exact span of the nonzero eigenspaces;
+  \item \lean{CvMKLSummabilityFull.lean}: nonnegativity and
+  \lean{Summable (eigVal mu)}, with total sum at most $1$.
+\end{itemize}
+
+The Gaussian-modification packaging has the following finer status:
+\begin{enumerate}[leftmargin=2em]
+  \item fixed-coordinate modification identity: closed in
+  \lean{CvMLimitHatCoordinateModification.lean};
+  \item fixed-coordinate second moment: closed in
+  \lean{CvMLimitHatSecondMoment.lean};
+  \item almost-sure finiteness of the extended nonnegative quadratic
+  functional: closed in \lean{CvMLimitQENNRealFiniteness.lean};
+  \item almost-sure \lean{MemLp} conversion: closed in
+  \lean{CvMLimitHatMemLp.lean};
+  \item total \lean{cvmLimitHatLp} representative and its almost-sure
+  coefficient identity: closed in \lean{CvMLimitHatLp.lean}.
+\end{enumerate}
+
+The last item gives a total $L^2$ representative by choosing zero off the good
+event.  It does not by itself prove measurability of the map into $H_d$.
+
+Hilbert-valued measurability is \textbf{closed}.
+\lean{CvMLimitApproxLp.lean} (commit \texttt{bc07325}) packages every fixed
+dyadic approximant as an element of \lean{Lp Real 2 mu} and proves that its
+dependence on the path $G$ is almost-everywhere strongly measurable.  The
+proof factors through the finitely many net-point evaluations and a continuous
+finite-dimensional combination map.  A finite product of copies of $\R$
+supplies the required separability; the proof needs no separability instance
+for the full $L^2$ space or uncountable product path space.
+
+\lean{CvMLimitHatLpMeasurable.lean} (commit \texttt{b9f5ec0}) closes the
+limit transfer.  The uniform bound \lean{cvmLimitHat_dist_le}, together with
+\lean{eLpNorm_le_of_ae_bound} and the probability-measure hypothesis, gives
+almost-sure convergence
+\[
+  \norm{A_K(G)-\widehat G_{L^2}(G)}_2\longrightarrow0.
+\]
+After matching the two packaging files' \lean{Lp} coercion identities,
+\lean{aestronglyMeasurable_of_tendsto_ae} yields the headline conclusion
+\begin{center}
+\lean{AEStronglyMeasurable (cvmLimitHatLp mu) (cvmLimitProcess d)}.
+\end{center}
+The file is build-verified with no \lean{sorry}; its declarations use only the
+standard axioms.
+
+\subsection{Item 6: Gaussian KL coordinates}
+
+The raw coordinate is
+\[
+Y_p(G)=\langle \widehat G_{L^2}(G),e_p\rangle,
+\qquad
+Z_p(G)=\lambda_p^{-1/2}Y_p(G).
+\]
+The following chain is build-verified with no \lean{sorry} and only the
+standard axioms.
+
+\begin{enumerate}[leftmargin=2em]
+  \item \lean{CvMLimitHatKLCoord.lean} (commit \texttt{b209fdc}) defines the
+  raw coordinates and proves their measurable/cross-moment infrastructure.
+  \item \lean{CvMKLCoordCovariance.lean} (commit \texttt{4c2cd7f}) proves
+  \lean{cvmLimitHatCoord_cov_eq_inner},
+  \[
+    \E\!\left[\ip{\widehat G}{f}\ip{\widehat G}{g}\right]=\ip{T_df}{g},
+  \]
+  and its specialization
+  \lean{cvmLimitHatKLCoord_cov_eq}:
+  $\E[Y_mY_n]=\lambda_m\delta_{mn}$.
+  \item The scalar limiting and static Cram\'er--Wold interfaces are closed in
+  \lean{GaussianL2Limit.lean} (commit \texttt{1d5e080}) and
+  \lean{CvMKLJointGaussian.lean} (commit \texttt{13154a8}), respectively:
+  \begin{center}
+  \lean{gaussianReal_of_tendsto_L1},\\
+  \lean{law_eq_multivariateGaussian_of_forall_map_inner}.
+  \end{center}
+  \item \lean{CvMLimitCoordApproxL2.lean} (commit \texttt{1891836}) proves
+  \[
+    \E\norm{A_K-\widehat G}_{H_d}^2\le d/4^K
+  \]
+  and projected $L^2$/$L^1$ convergence.  The finite approximants are
+  Gaussian by
+  \lean{CvMLimitProcessLinearGaussian.lean} (commit \texttt{cd1562b}).
+  \item \lean{CvMLimitApproxProjectionGaussian.lean} (commit
+  \texttt{6d8d433}) identifies each approximating Hilbert projection with a
+  finite process-coordinate combination, proves convergence of its variance,
+  and closes the arbitrary projection law
+  \begin{center}
+  \lean{cvmLimitHatCoord_map_eq_gaussianReal}.
+  \end{center}
+  \item \lean{CvMKLJointGaussianFinal.lean} (commit \texttt{add9675}) defines
+  the finite KL vector and its diagonal covariance matrix and proves
+  \lean{cvmLimitHatKLVector_map_eq_multivariateGaussian}.  Every finite raw
+  KL-coordinate vector has its exact centered multivariate Gaussian law.
+  \item \lean{CvMKLKernelSupport.lean} (commit \texttt{f68db09}) proves the
+  deterministic identity
+  \[
+    \operatorname{span}\{e_p\}^{\perp}=\ker T_d
+  \]
+  and the stochastic support theorem
+  \lean{cvmLimitHatLp_mem_span_closure_ae}: $\widehat G$ lies almost surely in
+  the closed nonzero eigenvector span.
+  \item \lean{CvMKLParseval.lean} (commits \texttt{1e1b02b} and
+  \texttt{4dd1ade}) constructs a genuine Hilbert basis of $(\ker T_d)^\perp$
+  and proves
+  \lean{cvmLimitHatLp_norm_sq_eq_tsum_ae},
+  \[
+    \norm{\widehat G}_{H_d}^2=\sum_pY_p^2\qquad\text{almost surely},
+  \]
+  together with the needed summability companions.
+  \item \lean{CvMKLNormalizedCoordinates.lean} (commit \texttt{b8acff0})
+  fixes one canonical measurable representative per raw coordinate and
+  defines a coherent measurable family $Z_p$.  This avoids finite-set-dependent
+  measurable representatives in the infinite series.
+  \item \lean{CvMKLWeightedChiSquare.lean} (commit \texttt{9f972e1}) proves
+  the headline identity
+  \begin{center}
+  \lean{cvmLimitHatLp_norm_sq_eq_weighted_tsum_ae},
+  \end{center}
+  namely
+  \[
+    \norm{\widehat G}_{H_d}^2
+      =\sum_p\lambda_pZ_p^2\qquad\text{almost surely}.
+  \]
+  It also packages an unconditionally measurable extended-nonnegative series,
+  proves almost-sure finiteness, converts it to a real-valued random variable,
+  and establishes integrability independently of the KL representation.
+\end{enumerate}
+
+The coherent normalized family is mutually independent:
+\begin{center}
+\lean{iIndepFun (fun p => cvmLimitHatKLStdCoord mu p)
+  (cvmLimitProcess d)}.
+\end{center}
+The completed proof identifies every finite restriction with the product of
+standard Gaussian marginals via
+\lean{iIndepFun_iff_map_fun_eq_pi_map}, then applies
+\lean{iIndepFun_iff} to lift the finite restrictions to the countable family.
+No infinite-dimensional product-law equality is required.
+
+\begin{theorem}[Abstract CvM KL law]
+\lean{cvmLimitQ_eq_weighted_chiSquare_ae} identifies the limit from Work
+Package~4 with a weighted chi-square series, and
+\lean{cvm_normStat_tendsto_weightedChiSquare} gives the corresponding null
+limit.  The coordinates are mutually independent standard normals; no
+closed-form eigenfunctions are assumed.
+\end{theorem}
+
+\begin{milestone}
+\textbf{Achieved.}  The asymptotic null law is expressed by a genuine
+summable eigenvalue sequence without assuming the odd tensor family is
+complete.
+\end{milestone}
+
+\section{Work package 7: complete or approximate the even/mixed spectrum}
+
+\textbf{Status: closed in the computable-completeness sense} (items
+12.0--12.25; item 12.21c's Lean assembly is closed, though its 64-cell pilot
+bracket is vacuous).  This package
+was never a blocker for the abstract test theorem.  Elementary closed forms
+for every even or mixed mode remain unavailable and are not required.
+
+The existing negative calculation shows only that a particular
+two-dimensional tensor ansatz is not invariant.  The completed work therefore
+did not rely on elementary closed forms; it pursued two parallel tracks.
+
+\subsection{Track A: certified Galerkin spectrum}
+
+Reuse the finite dyadic $L^2$ approximants already constructed for the
+quadratic-limit proof.  If $A_K(G)$ denotes
+\lean{cvmLimitApproxLp K G}, then
+\lean{cvmLimitApproxLp_sub_hat_sq_integral_le} gives
+\[
+  \E\norm{A_K-\widehat G}_{H_d}^{2}\le d/4^K.
+\]
+The image of $A_K$ is a finite-dimensional step-function space.  Its
+covariance matrix can therefore be read from the kernel at the
+finite rounded grid and its squared norm has a finite weighted chi-square
+law.  Implement the following in \lean{CvMEvenMixedGalerkin.lean}:
+\begin{enumerate}[leftmargin=2em]
+  \item define the normalized cell basis, finite covariance matrix, and
+  finite quadratic random variable;
+  \item prove the matrix symmetric and positive semidefinite and identify the
+  finite Gaussian-vector law;
+  \item prove the resulting finite weighted chi-square representation;
+  \item convert the $d/4^K$ mean-square bound into a quadratic $L^1$ bound
+  using
+  \[
+  |\norm G^2-\norm{A_K}^2|
+  \le\norm{G-A_K}(\norm G+\norm{A_K});
+  \]
+  \item derive a probability error by Markov and a cdf/quantile enclosure by
+  combining that error with the established atomless positive
+  $\chi^2_1$ component; and
+  \item diagonalize externally but import only rational/interval residual,
+  orthogonality, eigenvalue, and quantile certificates that Lean checks.
+\end{enumerate}
+This finite-rank-law route closes certified critical values even without a
+continuum formula for every even/mixed eigenfunction.  A separate
+Ritz--Galerkin theorem for convergence of individual operator eigenvalues may
+follow, but should not block this first computational capstone.
+
+\paragraph{Current status through generic head-tail probability certificates.}
+The generic inertia, compression, and tail-checker layers are closed.  In
+\lean{Numerics/HermitianInertiaSpike.lean} (commit \texttt{dbe2918}, corrected
+by \texttt{b6fb355}), Sylvester's law of inertia is specialized to general
+rational congruences, connected to the signs of actual Hermitian
+eigenvalues, and converted into the shifted-matrix eigenvalue-count theorem.
+The regression example uses
+\[
+  M=\begin{pmatrix}0&1\\1&0\end{pmatrix},
+\]
+which exercises a zero diagonal entry that a narrow
+diagonal-pivot LDL$^{\mathsf T}$ checker would reject.
+
+\lean{Numerics/RationalCongruence.lean} (commit \texttt{e5616b3}) packages
+the trusted certificate as rational matrices \lean{basis} and
+\lean{basisInv} together with a rational diagonal.  Its executable
+\lean{verify} checker confirms the inverse and congruence identities, and
+\lean{verify_sound} converts successful checking into the certified inertia
+statement.  A worked certificate is accepted by \lean{native_decide}; all
+headline declarations use only the standard axioms.
+
+The worked example caught a fixture error.  The
+original documentation used diagonal entries $(2,-2)$, which did not satisfy
+$B^{\mathsf T}\operatorname{diag}(\delta)B=M$.  The underlying sign-count
+theorem remained valid for the matrix that expression produced, but
+the example did not test the claimed exchange matrix.  The corrected
+diagonal $(1/2,-1/2)$ is now tied to $M$ by an explicit entrywise ring proof
+before being passed to the executable checker.  The trusted-checker audit
+record includes this correction.
+
+\lean{CvMGalerkinRationalHead.lean} (commit \texttt{743b066}) supplies a
+checked rational orthonormal head basis, the compressed covariance
+$S=V^{\mathsf T}C_{\mathrm{active}}V$, the exact rational residual trace,
+and the pointwise
+sandwich
+\[
+  0\le Q_{d,K}^{\mathrm{head}}\le Q_{d,K}.
+\]
+Its companion \lean{CvMGalerkinHeadTail.lean} (commit \texttt{0b9cd10})
+proves the general trace identity $\E[Y^{\mathsf T}AY]=\operatorname{tr}(A
+\operatorname{Cov}Y)$ by finite-sum expansion, identifies
+\[
+  \E[Q_{d,K}-Q_{d,K}^{\mathrm{head}}]=\tau_K,
+\]
+and closes the two-sided tail coupling
+\[
+  \P(Q_{d,K}^{\mathrm{head}}>q)
+  \le \P(Q_{d,K}>q)
+  \le \P(Q_{d,K}^{\mathrm{head}}>q-s)+\tau_K/s
+  \qquad(s>0).
+\]
+The covariance here is indexed by the active grid and includes its
+constant active-cell weight, avoiding an unnecessary reconciliation with the
+older boundary-inclusive matrix.
+
+Two generic probability checkers complete this layer.
+\lean{Numerics/GaussianIntervalMass.lean} (commit \texttt{7618565}) verifies
+rational lower and upper bounds for standard-Gaussian masses of half-open
+intervals using rational density rectangles, Taylor-remainder certificates
+for $\exp(-x^2/2)$, and a rational bracket for $(2\pi)^{-1/2}$.  It also proves
+a Gaussian absolute-tail bound.  Building on it,
+\lean{Numerics/WeightedChiSquareBoxTail.lean} (commit \texttt{3d267ff})
+enumerates a complete Cartesian grid internally and proves, for every
+nonnegative weight vector consistent with supplied rational brackets,
+\[
+  p_{\mathrm{lo}}
+  \le \P\!\left\{\sum_i\lambda_iZ_i^2>q\right\}
+  \le p_{\mathrm{hi}}.
+\]
+The checker verifies all one-dimensional mass brackets, uses rigorous square
+bounds on each box, preserves the strict rejection inequality, accounts for
+the omitted Gaussian mass, and clamps the final upper bound at one.  The Lean
+toolchain parsing and elaboration pitfalls found during this work are recorded
+in \texttt{AGENTS.md} (commit \texttt{cf59c22}).
+
+Two assembly modules connect these checkers to the CvM head statistic.
+\lean{CvMGalerkinHeadDiagonalization.lean} (commit \texttt{0976928}) proves
+that the active-grid vector is multivariate Gaussian and that the head
+quadratic has law
+\[
+  c\sum_i\theta_iZ_i^2,
+  \qquad
+  c=\frac{1}{2^d(4^K)^d},
+\]
+where the $Z_i$ are independent standard Gaussians and the $\theta_i$ are the
+eigenvalues of the unweighted head covariance
+$V^{\mathsf T}C_{\mathrm{active}}V$.  Multiplying unweighted eigenvalue
+brackets by $c$ gives certified brackets for the chi-square weights.  The
+indices need no further reindexing.
+
+\lean{CvMGalerkinPracticalCertificate.lean} (commit \texttt{b0671de}) closes
+the parametrized design-item-33 assembly.  Its headline theorem
+\lean{cvmCriticalValue_mem_certifiedInterval}, generic in $K,s,\rho,\eta$ and
+the supplied box certificates, proves
+\[
+  c\,q_{\mathrm{lo}}-\eta
+  \le q_{d,\alpha}
+  \le c\,q_{\mathrm{hi}}+s+\eta.
+\]
+The file adds two converse tail-to-quantile lemmas, identifies the
+head tail event with the generic box-checker event, and composes the checked
+head tails with the residual Markov coupling and the existing Galerkin
+quantile enclosure.  The $K=1$ pilot now supplies the covariance and head
+data; the per-cell mass brackets are assembled, but the 64-cell pilot
+interval is vacuous, so a useful numeric interval needs a finer instance.
+
+An external viability calculation identified the Phase~4 coupling rate as the
+obstacle to the original box-tail assembly:
+\[
+  \rho_{K,\eta}=\frac{2\sqrt{d/4^K}}{\eta}.
+\]
+For $d=2$, keeping
+$\rho<\alpha=0.05$ while making $\eta$ small enough for a useful critical
+interval requires $K$ near $10$--$11$, where the active grid contains on the
+order of $10^{13}$--$10^{14}$ points.  At tractable levels $K=2$--$5$, the
+additive quantile enclosure carries no useful information.  The trace bound
+controls the expectation scale of the quadratic.  It supplies no pathwise
+upper bound, and the feasibility conclusion is unchanged.  This dead end
+motivated the residual-concentration route, whose Laurent--Massart tail bound
+is now closed in item 12.25.
+
+A diagnostic $d=2$ pilot supports rational dyadic step/Haar projection.  The
+calculation recovered the continuum
+trace target
+\[
+  \operatorname{tr}(T_d)=2^{-d}-3^{-d},
+  \qquad \operatorname{tr}(T_2)=\frac{5}{36},
+\]
+and gave smaller full-projection residuals than uniform-grid Nystr\"om
+approximation at matching rank.  The trace identity is no longer only a
+target: it is proved as \lean{tsum_eigVal_eq}, and the diagnostic now serves
+as numerical corroboration.
+
+Exact cell integrals replace the Monte Carlo estimate.  On fixed
+orthants and dyadic cells, both terms of \lean{CvMCov} factor coordinatewise
+into minimum, maximum, and linear pieces.  The integral
+$\iint_{A\times B}\operatorname{CvMCov}(x,y)\,dx\,dy$ reduces to rational
+polynomial primitives of degree at most three in the cell endpoints.  Rational
+arithmetic includes the $(2^{-d})^2$ corner-pair weight from the product
+measure $\nu_d\otimes\nu_d$ and gives these diagnostic
+full-step residuals for $d=2$:
+\[
+\begin{array}{c|c|c}
+K_{\rm cells} & \dim(P_K)=4K_{\rm cells}^2
+  & \tau_{\rm step}=\operatorname{tr}(T_2)-\operatorname{tr}(P_KT_2P_K)\\
+\hline
+2 & 16   & 0.0629\\
+4 & 64   & 0.0365\\
+8 & 256  & 0.01953\\
+16& 1024 & 0.01009\\
+32& 4096 & 0.00513
+\end{array}
+\]
+The local slope approaches $-1$, with
+$\tau_{\rm step}\sim 0.164/K_{\rm cells}$.  Orthogonal projection improves the
+constant and removes the square-root and separate-window losses.  The mesh
+error remains first order.  Lean does not check these diagnostic calculations.
+
+The external small-head spectral test rules out Markov truncation.  Numerical
+diagonalizations at $K_{\rm cells}=6$ and $8$ agree at the reported precision.
+At $K_{\rm cells}=8$ the leading eigenvalues are
+\[
+  0.0337,\ 0.0337,\ 0.0100,\ 0.0095,\ 0.0067,\
+  0.0034,\ 0.0034,\ 0.0020,\ 0.0020,\ldots,
+\]
+so the spectrum contains one dominant pair followed by a long tail.  Retaining
+$r$ eigenmodes leaves total residual
+\[
+  \tau_{K,r}
+  =\operatorname{tr}(T_2)-\sum_{i=1}^{r}\lambda_i(P_KT_2P_K),
+\]
+with diagnostic values
+\[
+\begin{array}{c|rrrrrrr}
+r&2&3&4&8&12&16&32\\
+\hline
+\tau_{K,r}&0.0716&0.0616&0.0521&0.0366&0.0301&0.0264&0.0208.
+\end{array}
+\]
+Even retaining all $256$ step modes leaves
+$\tau_{\rm step}=0.01953$.  Simulation of the projected weighted chi-square
+law places its upper $5\%$ quantile near $0.25$--$0.26$.  The continuum
+estimate lies near $0.27$--$0.29$.  These values make a shift such as
+$s=0.02$--$0.05$ the relevant diagnostic scale.  At $s=0.05$, the current
+Markov error is about $0.42$ for $r=32$ and $0.39$ even for the complete
+rank-$256$ projection.  Markov truncation cannot support a useful small head.
+Feeding all projected modes to another finite-law evaluator leaves the outer
+residual bound unchanged.
+
+The residual-concentration diagnostic supports the new route.  For the
+residual, use covariance
+\[
+  R_K=(I-P_K)T_2(I-P_K).
+\]
+The operator $T_2-P_KT_2P_K$ can fail to be positive.  Embedding the
+$K_{\rm cells}=8$ projection in nested fine step spaces gives
+\[
+\begin{array}{c|ccc}
+K_{\rm fine}&\operatorname{tr}(R_K)&\operatorname{tr}(R_K^2)
+  &\norm{R_K}_{\rm op}\\
+\hline
+16&0.00944&3.2\mathbin{\cdot}10^{-6}&5.2\mathbin{\cdot}10^{-4}\\
+32&0.01441&5.0\mathbin{\cdot}10^{-6}&6.2\mathbin{\cdot}10^{-4}.
+\end{array}
+\]
+The trace increases toward the continuum value $0.01953$.  The quadratic
+trace and operator norm stay much smaller.  Extrapolated continuum
+values
+$\operatorname{tr}(R_K^2)\simeq(1.1$--$1.4)\mathbin{\cdot}10^{-5}$ and
+$\norm{R_K}_{\rm op}\simeq7\mathbin{\cdot}10^{-4}$ give, at
+$t=4.6$, the Gaussian-quadratic threshold
+\[
+  \operatorname{tr}(R_K)
+  +2\sqrt{\operatorname{tr}(R_K^2)t}
+  +2\norm{R_K}_{\rm op}t
+  \simeq 0.041
+\]
+for a one-percent residual-tail budget.  The shift is about $15\%$ of
+$q_{2,0.05}\simeq0.27$; Markov requires a threshold near $1.95$.  These
+extrapolated norms support design work but do not close the continuum theorem.
+
+Head-rank optimization precedes finite-law implementation.  Let $H_{K,r}$
+project onto the leading $r$ modes of the step covariance.  The entire omitted
+component has covariance
+\[
+  R_{K,r}=(I-H_{K,r})T_2(I-H_{K,r}).
+\]
+For $r=8,16,32,64$, evaluate
+$\operatorname{tr}(R_{K,r})$, $\operatorname{tr}(R_{K,r}^2)$, and
+$\norm{R_{K,r}}_{\rm op}$ and apply the same concentration threshold.  The
+slow omitted spectrum weakens Markov's inequality.  Concentration uses its
+many small eigenvalues.  This calculation determines the smallest finite-law
+dimension
+that can support a residual shift near $0.04$--$0.05$.
+
+The mesh-internal calculation selects $r=32$.  The step covariance matrix has
+rational entries and algebraic eigenvalues.  Numerical diagonalization gives
+these Laurent--Massart inputs for the omitted projected coordinates:
+\[
+\begin{array}{c|ccc|c}
+r&\sum_{i>r}\theta_i&\sum_{i>r}\theta_i^2&\theta_{r+1}
+  &s_{\rm mesh}(4.6)\\
+\hline
+8 &0.01706&1.7\mathbin{\cdot}10^{-5}&0.00201&0.0532\\
+16&0.00684&2.4\mathbin{\cdot}10^{-6}&0.00064&0.0194\\
+32&0.00128&9\mathbin{\cdot}10^{-8}&0.00013&0.0037\\
+64&0.00006&\text{negligible}&0.000006&0.0002.
+\end{array}
+\]
+The omitted mesh law contributes little by $r=32$.  More modes cannot improve
+the fixed continuum-resolution floor by much.
+
+Direct computation of the full omitted covariance $R_{K,r}$ closes the
+accounting step.  At $t=4.6$, the direct Laurent--Massart bound is $0.0307$
+for $r=32$ and $0.0293$ for $r=64$.  The extra $32$ coordinates reduce the
+shift by $0.0014$, so the $K_{\rm cells}=8$ continuum-resolution error sets
+the floor.  Stage 12.18 therefore fixes the head rank at $r=32$ for the first
+certificate attempt.
+
+The first rank-$32$ evaluator comparison found a discretization bias in the
+point-convolution prototype.  A corrected Gil--Pelaez/Imhof implementation,
+tested against the exact $\chi^2_1$ and $\chi^2_2$ laws, gives
+\[
+\begin{array}{c|ccc}
+q&0.20&0.22&0.24\\
+\hline
+\P(Q_{32}>q)\text{ by inversion}&0.1172&0.0871&0.0647\\
+\P(Q_{32}>q)\text{ by point convolution},\ h=0.0005
+  &0.1039&0.0770&0.0571.
+\end{array}
+\]
+At $q=0.22$, refining the convolution grid from $h=0.0005$ to $0.00025$
+changes the estimate from $0.0770$ to $0.0774$ and leaves a $13\%$ relative
+gap from the inversion result.  Grid refinement does not remove this bias.
+The likely sources are first-cell mass assignment near zero and loss or
+renormalization of truncated mass.  The inversion code itself required two
+regression fixes: the phase uses
+$\frac12\sum_j\arctan(\lambda_j u)-\frac12qu$, and the tail formula requires
+the sign checked by the $\chi^2_1$ quantile fixture.  Keep both fixtures in
+the diagnostic suite.
+
+Replace the point convolution by a two-sided rational bracket before writing
+Lean.  For each independent contribution $X_i=\lambda_iZ_i^2$, partition
+$|Z_i|$ into disjoint half-open cells and certify a rational lower mass for
+each cell.  Map each cell to a contribution interval
+$[x_{i,k}^{\rm lo},x_{i,k}^{\rm hi}]$ and run two sequential dynamic programs:
+\begin{enumerate}[leftmargin=2em]
+  \item convolve the upper endpoints to obtain certified mass whose total is
+  at most $q$; and
+  \item convolve the lower endpoints to obtain certified mass whose total is
+  greater than $q$.
+\end{enumerate}
+If these masses are $b_{\rm lo}$ and $a_{\rm lo}$, report
+\[
+  a_{\rm lo}\le \P(Q_{32}>q)\le1-b_{\rm lo}.
+\]
+Outward grid rounding preserves both implications.  The upper bound absorbs
+all omitted Gaussian-window mass, so the implementation must not renormalize
+truncated histograms.  Report Gaussian-mass slack, window mass, weight-interval
+width, and grid rounding as separate error fields.  The diagnostic passes when
+the inversion value lies inside every bracket on $q\in[0.20,0.26]$ and the
+tail-probability width is at most $0.002$ near the target crossing.  Use
+Davies/Imhof inversion as the numerical reference; reserve its formalization
+for a failed convolution bracket.
+
+The refined Python prototype meets this gate at $r=32$ with
+$h=0.00005$ and $24{,}000$ grid cells:
+\[
+\begin{array}{c|ccc|c}
+q&p_{\rm lo}&p_{\rm Imhof}&p_{\rm hi}&p_{\rm hi}-p_{\rm lo}\\
+\hline
+0.24&0.06402&0.06474&0.06556&0.00154\\
+0.25&0.05518&0.05580&0.05651&0.00133\\
+0.26&0.04757&0.04810&0.04871&0.00114.
+\end{array}
+\]
+The implementation omits mass above its sum cutoff without renormalization;
+nonnegative remaining terms prevent that mass from returning to the event
+$\{\sum_iX_i\le q\}$.  Separate monotone recursions propagate definite-below
+and definite-above mass through all $32$ factors.  The brackets contain the
+inversion reference throughout $q\in[0.20,0.26]$ and meet the $0.002$ width
+target near the five-percent crossing.  This closes the external diagnostic
+scope for stage 12.18.
+
+The FFT establishes runtime feasibility but lies outside the trusted base.
+\lean{Numerics/WeightedChiSquareConvolutionTail.lean} now closes the
+probability-soundness layer:
+\begin{enumerate}[leftmargin=2em]
+  \item \lean{sumLaw} defines the law of a sum through a product-measure
+  pushforward;
+  \item \lean{cdf_bracket_convolve} proves the generic two-measure
+  definite-below and definite-above recursion;
+  \item \lean{foldSumLaw}, \lean{foldFlo}, \lean{foldFhi}, and
+  \lean{foldl_cdf_bracket_sound} lift the result to a finite sequential fold;
+  and
+  \item \lean{ConvolutionTailCertificate}, \lean{verify}, and
+  \lean{verify_sound} package the outer checker, with a two-term schoolbook
+  fixture over exact rational arithmetic.
+\end{enumerate}
+The theorem accepts certified histogram data without depending on its
+generation method.  It omits cells above the sum cutoff under the hypothesis
+$k<N$ and proves that nonnegative summands cannot return that mass to the CDF
+event.  Floating FFT arrays may seed certificate generation but may not enter
+a theorem hypothesis as trusted probability bounds.
+
+Two connectors were required.  The fast exact backend is now the radix-$2$
+NTT/CRT chain of items 12.20a--12.20e, which is proved equal to the
+convolution specification; schoolbook convolution costs $O(rN^2)$, while the
+transform backend targets $O(rN\log N)$.  The weighted-$\chi^2_1$ histogram
+connector is closed in \lean{Numerics/WeightedChiSquareHistogram.lean} (item
+12.21a), including rational square-root brackets and weight intervals.
+
+\lean{lean/SteinGate/Numerics/ExactNTT.lean} (commit \texttt{96e4d41}) closes the
+algebraic core of the fast backend.  Over \lean{ZMod p}, with a supplied
+primitive $N$th root $\omega$, it proves
+\lean{geom_sum_eq_zero_of_pow_eq_one}, the root-orthogonality identity
+\lean{ntt_orthogonality}, and the inversion theorem
+\lean{intt_ntt}.  The definitions \lean{ntt} and \lean{intt} use the direct
+$O(N^2)$ matrix--vector specification, so this commit proves correctness but
+does not yet improve runtime.  The file has no proof holes and its headline
+theorems use the standard axioms.
+
+The proof exposed a Lean elaboration constraint worth preserving in the
+maintenance notes.  Rewriting $N=M+1$ inside a goal containing variables of
+type \lean{Fin N} can fail because the rewrite changes their dependent type.
+The working proof establishes identities in $M+1$ form and uses
+\lean{hM ▸ ·} only on standalone hypotheses whose types contain no local
+\lean{Fin N} variables.
+
+The follow-up commit \texttt{5ede0cd} closes the transform-domain convolution
+layer.  It adds \lean{ntt_pow_periodic}, the modular cyclic convolution
+\lean{cyclicConv}, and \lean{ntt_cyclicConv}, which identifies its transform
+with pointwise multiplication.  The zero-padding definition \lean{zpad} and
+theorem \lean{cyclicConv_zpad_eq_linear} then rule out wraparound and recover
+ordinary linear convolution.  The proof uses \lean{Equiv.addRight} for the
+cyclic index shift and \lean{Finset.sum_bij'} for the zero-padded linear
+reindexing.  Both results are proved against the direct $O(N^2)$ transform
+specification; the file builds without \lean{sorry}, and the new headline
+theorems use only the standard axioms.  Item 12.20b is therefore closed.
+
+Commit \texttt{a16ab61} implements the recursive radix-$2$ forward and inverse
+transforms and proves both equal to the direct specifications.  Commit
+\texttt{07fd918} closes the remaining acceptance work: exact length-$4$ and
+length-$8$ fixtures and a practical length-$32768$ check using
+$p=998244353$ and $\omega=968855178$.  The inverse implementation hoists the
+$(2^s)^{-1}$ normalization outside its output map; this definitionally equal
+change removes a roughly fifty-fold performance penalty caused by recomputing
+the scale factor for every output entry.  The correctness module has no proof
+holes and uses only the standard axioms.  The separate fixture module uses
+\lean{native_decide} and therefore \lean{Lean.ofReduceBool}, but that axiom
+does not enter the transform correctness theorems.  The full project build is
+clean, so item 12.20c is closed.
+
+Commit \texttt{c3eee85} closes exact CRT reconstruction for natural-number
+convolution.  In \lean{CRTReconstruction.lean},
+\lean{crt_reconstructs_exact_of_residues} upgrades uniqueness modulo the
+product to literal equality when the true coefficient lies below that
+product.  In \lean{ExactConvolutionCRT.lean}, \lean{natLinConv},
+\lean{ntConvModP_correct}, and \lean{ntConvCRT_correct} connect the executable
+radix-$2$ transform, single-prime modular convolution, and multi-prime CRT
+reconstruction.  The modules build without proof holes and their headline
+theorems use only the standard axioms.  This closes the exact bounded
+$\N$-valued convolution engine, recorded as item 12.20d.
+
+Commits \texttt{00ed72e} and \texttt{47f4740} close the rational-histogram
+adapter and fast folded checker.  A fixed shared denominator $D$ prevents
+exponential denominator growth: every lower step rounds downward and every
+upper step rounds upward back to scale $D$.  The representation
+\lean{NumRep} stores a positive denominator and a finite natural numerator
+array.  The executable steps \lean{fastFloStep} and \lean{fastFhiStep} are
+proved within $1/D$ of their exact rational recurrences and satisfy the
+directional theorems \lean{fastFloStep_dominated} and
+\lean{fastFhiStep_dominates}.  The lower step is the natural convolution at
+index $k-1$; the upper step uses \lean{ceilDiv} at index $k$.
+
+The multi-term induction yields \lean{fastFlo_dominated_by_foldFloQ} and
+\lean{fastFhi_dominates_foldFhiQ}.  These results feed
+\lean{FastConvolutionTailCertificate}, whose verifier is cross-checked
+bit-for-bit against the schoolbook fixture at $D=4$.  The production
+arithmetic is sized for the length-$65536$ transform with $p=998244353$,
+$\omega=629671588$, and $\omega^{-1}=283043518$, which is large enough for
+the $47999$-cell linear convolution produced by two $24000$-cell arrays.  The
+correctness modules have no proof holes and use only the standard axioms;
+\lean{native_decide} remains confined to the fixture.  Item 12.20e and the
+complete item-12.20 fast-convolution chain are closed.
+
+Commit \texttt{262c535} closes the analytic one-cell weighted-$\chi^2_1$
+connector in \lean{WeightedChiSquareHistogram.lean}.  The reusable theorem
+\lean{ratSqrt_bounds} supplies rational square-root brackets.
+\lean{chiSq_event_eq} identifies the event
+$\{z:\theta z^2\in[a,b)\}$ with its positive and reflected-negative Gaussian
+intervals.  The instances and lemmas
+\lean{gaussianReal_nullSingletonClass} and
+\lean{measureReal_union_disjoint_pt} justify adding the two interval masses
+when their closures meet at the null singleton $0$.  Finally,
+\lean{weightedChiSq1_cellMass_bounds} applies the existing Gaussian
+cell-mass checker to both halves and returns a certified rational bracket for
+one weighted-square cell.  The module builds without proof holes and uses only
+the standard axioms.  This result is recorded as item 12.21a.
+
+Commit \texttt{461a91d} closes the generic full-histogram soundness layer in
+\lean{WeightedChiSquareHistogramAssembly.lean}.  The generalized one-step and
+fold theorems allow both the term histograms and the accumulator to be bounded
+by numerator arrays rather than represented exactly.  The constructor
+\lean{roundCellToScaleD} directionally rounds each one-cell bracket to the
+shared scale $D$.  The resulting \lean{WeightedChiSqFastCertificate} carries
+separate lower and upper term arrays against a common possibly irrational
+true term family; \lean{pLoFast_le_pLo} and \lean{pHi_le_pHiFast} prove the
+two-sided tail bracket sound.  The module builds without proof holes and uses
+only the standard axioms.  Items 12.21a--12.21b therefore close the generic
+chain from Gaussian interval bounds to a fast certified weighted-$\chi^2_1$
+sum-tail bracket.
+
+Concrete artifact generation remains the last integration task, recorded as
+item 12.21c.  It must evaluate
+\lean{weightedChiSq1_cellMass_bounds_lambdaBracket} for every weight/cell
+pair, emit the scaled numerator entries, and route each convolution through
+executable \lean{ntConvCRT} rather than the specification-level natural
+convolution.  The concrete weights come from item 12.22; that track is now
+closed, so item 12.21c is the last numerical step.  \emph{Update
+(2026-08-11):} the inertia-only sub-item of 12.21c is now closed in
+\lean{lean/SteinGate/Numerics/D2HistogramArtifact.lean}, which certifies
+\lean{sigPos}=12, \lean{sigNeg}=0, nullity $20$ for the $r{=}32$ head
+covariance via a checked rational congruence lifted through
+\lean{sigPos_of_congr}/\lean{sigNeg_of_congr}.  Per-cell $\chi^2_1$ mass
+brackets were initially deferred because the 12 positive eigenvalues are
+irrational roots of the degree-32 characteristic polynomial; the
+$\lambda$-bracket theorem removes that obstacle, leaving only numeric
+generation.  The generic \lean{ntConvCRT} fold
+execution (item~14) is now CLOSED in
+\lean{lean/SteinGate/Numerics/ExactConvolutionCRTFixture.lean}, which constructs two
+\lean{NTTPrimeCert 2} instances ($p{=}5,\omega{=}2$ and $p{=}17,\omega{=}4$,
+both exact order $4{=}2^2$) and certifies by \lean{native_decide} that the full
+backend (radix-2 NTT/INTT per prime $\to$ \lean{Nat.chineseRemainderOfList}
+$\to$ \lean{ZMod.val}) recovers the ground-truth \lean{natLinConv} at
+$l=0,1,2$, including the genuinely two-prime case $l{=}1$ (value $10$,
+exceeding the single prime $5$, so the $p{=}17$ residue is required).  The
+$l=1$ equality is discharged through the axiom-clean \lean{ntConvCRT_correct}
+(all length/wraparound/magnitude side conditions met) and independently as a
+bare backend numeral; \lean{lake build SteinGate.Numerics.ExactConvolutionCRTFixture}
+exits 0 (sorry-free, $\sim$20\,s), \texttt{\#print axioms} reporting only
+\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound} plus the honest
+\lean{Lean.ofReduceBool} on the native\_decide links.
+
+\textbf{Update (2026-11-04): item 12.21c Lean assembly closed.}
+\lean{Numerics/D2CellMassAnalytic.lean} now carries all $12\times64=768$
+per-cell bounds (236 analytic density brackets, 532 sharp Gaussian-tail
+shortcuts, $2.19$\,MB, $\sim$160\,s build), each inheriting the nine native
+characteristic-polynomial/padding certificates through the eigenvalue bracket
+and introducing no new native decision.
+\lean{Numerics/D2CellMassCertificate12.lean} builds the two twelve-term
+certificates (\lean{d2_cert12} for the lower tail bound, \lean{d2_cert12Lo}
+for the upper) with \lean{d2_cert12_wf} and \lean{d2_cert12Lo_wf} on the
+standard three axioms; \lean{Numerics/D2Transport.lean} proves the 1536
+per-cell transports between the exact cell masses and the rational
+surrogates; \lean{Numerics/D2FinalBracket.lean} composes them with the
+convolution law and fold monotonicity into
+\[
+  \text{\lean{pLoFast}}\;\le\;P(S>24)\;\le\;\text{\lean{pHiFast}}.
+\]
+The composed bracket inherits the nine native certificates; everything
+combinatorial is standard-axiom.
+
+\emph{Certified numeric instance (2026-11-04).} The 64-cell pilot is now
+closed with certified Gaussian cell masses, not density rectangles.  The
+enclosure is built in three layers: (i) \lean{Numerics/GaussianTailPiecewise}
+and \lean{Numerics/GaussianTailCDFSound} bracket
+$T(r)=P(|Z|\ge r)$ for every rational $r\ge 0$ by Taylor series on
+$[0,4]$ and by integration by parts with Bernoulli exponential bounds on
+$(4,\infty)$; (ii) \lean{Numerics/GaussianTailCell} and
+\lean{Numerics/GaussianTailCell1..11} certify all $768$ cell masses against
+the fixed-scale table at $D=10^{40}$; (iii) \lean{Numerics/D2CDFCertificate},
+\lean{Numerics/D2CDFTransport} and \lean{Numerics/D2CDFFinalBracket} rebuild
+the twelve-term certificate and the real tail bracket.  The certified
+per-term totals are $1+\delta_j$ (upper) and $1-\delta_j$ (lower) with
+$4.2\times10^{-15}\le\delta_j\le2.3\times10^{-4}$ and
+$\prod_j(1+\delta_j)\approx1+6.7\times10^{-4}$.  Consequently the kernel-checked coarse bounds are
+\[
+  10^{-4}\;\le\;P(S>16.5)\;\le\;3\times10^{-2},
+\]
+a genuinely two-sided interval
+(\lean{Numerics/D2CDFBracketNumbers}: \lean{d2_cdf_bracket22_decimals}),
+and at the deeper point $q=24$,
+\[
+  P(S>24)\;\le\;2\times10^{-3}
+\]
+(\lean{d2_cdf_bracket32_decimals}); the lower endpoint there is trivial by
+construction, since the upper surrogates sum to more than one.  The sharper
+floating values ($\approx1.26\times10^{-4}$, $\approx2.92\times10^{-2}$,
+$\approx1.53\times10^{-3}$) are external evaluations of the same rational
+certificate and are not claimed as theorems to those digits.  The transport
+and bracket declarations inherit the nine pre-existing native
+characteristic-polynomial/padding certificates through the eigenvalue
+bracket; the certificate definitions, the ceiling/floor reductions and both
+\lean{wf} proofs are on the standard three axioms.  The random-rectangle
+chain of \lean{Numerics/D2CellMassAnalytic} is retained as the coarse pilot
+and is superseded by this instance.
+
+The foundational projection geometry in
+\lean{CvMStepHaarProjection.lean} is closed.  It defines the genuine
+cell-average map as a bundled continuous linear operator on $L^2$, using a
+finite pairwise-orthogonal step basis.  The file proves membership in the step
+subspace, identity on that subspace, idempotence, self-adjointness, and the
+normal equations
+\[
+  \ip{f-P_Kf}{s}=0
+\]
+for every step function $s$.  This distinguishes $P_K$ from the existing
+nearest-neighbor approximant \lean{cvmLimitApproxLp}.  Almost-everywhere
+strong measurability of $G\mapsto P_KG$ follows by composing the operator's
+continuity with \lean{aestronglyMeasurable_cvmLimitHatLp}.  The module builds
+without proof holes, uses only the standard axioms, and passes the full
+project build.  This geometric layer is recorded as item 12.22a.
+
+The two remaining layers of the original 12.22 scope are closed.  Item 12.22b
+identifies the joint Gaussian law of the normalized cell-coordinate vector and
+proves the exact covariance formula
+\[
+ C_{AB}=\frac{1}{\sqrt{\nu(A)\nu(B)}}
+   \iint_{A\times B}\operatorname{CvMCov}(x,y)\,d\nu(x)d\nu(y).
+\]
+Item 12.22c specializes this formula to a declared concrete dyadic mesh,
+evaluates its exact rational covariance matrix, and verifies a rational
+$N\times32$ head basis, where the active-coordinate count is
+\[
+  N=2^d m^d.
+\]
+The mesh convention is fixed to $m=4^{K}$.  The $K=1$ pilot is
+$d=2$, $m=4$, $N=64$, $r=32$; a dense $m=64$ matrix would have $N=16384$ and
+is not materialized.  The covariance-law bridge came first, so the concrete
+matrix instantiates a proved law rather than existing as an unconnected exact
+computation.
+
+The first exact cell-integral branch is now closed in
+\lean{CvMCellIntegralMinKernel.lean}.  The file proves the canonical
+$\int_0^L\int_0^L\min(u,v)\,du\,dv=L^3/3$ identity, the same-cell formula,
+the two disjoint-cell formulas, and a unified exhaustive case split for cells
+of a common uniform partition.  This supplies the
+$\min(x,y)$ same-corner-per-axis factor of \lean{CvMCov}.  The module builds
+without proof holes and uses only the standard axioms.
+
+The generic exact covariance bridge is now closed in
+\lean{CvMCellIntegralCovAssembly.lean}.  It builds with zero warnings and no
+proof holes, using only the standard axioms.  All ten roadmap declarations
+are proved.  The headline theorem is
+\lean{cvmCovOperator_stepBasis_inner_eq_active_closed_form}; for active-grid
+indices $A=(c_A,r_A)$ and $B=(c_B,r_B)$ it identifies the step-basis
+covariance inner product with
+\[
+ \frac{1}{4^d}\left[
+   \prod_k \operatorname{cellIntegral\_crossFactorPair}
+      (c_Ak)(c_Bk)\,m\,(r_Ak)(r_Bk)
+   -
+   \left(\prod_k \operatorname{cellIntegral\_cornerCdf1}
+      (c_Ak)\,m\,(r_Ak)\right)
+   \left(\prod_k \operatorname{cellIntegral\_cornerCdf1}
+      (c_Bk)\,m\,(r_Bk)\right)
+ \right].
+\]
+The nine supporting declarations include
+\lean{doubleFiber_integral_eq_doubleVolume_integral}, the subtype-fiber
+$d$-axis Fubini assembly, the Boolean dispatch lemmas, the two
+\lean{doubleVolume_*_eq_prod} formulas, and the corner-pinning and fiber
+helpers.
+
+The maintenance record is also useful.  The coordinate-fiber endpoint bridge
+uses \lean{Measure.restrict_congr_set} with \lean{Ico_ae_eq_Ioc}; the
+\lean{crossPairProb} range proof delegates to the existing
+\lean{crossPairProb_mem_Icc}; and measurability is handled by an explicit
+four-branch Boolean split.  The final Fubini proof folds nested set integrals
+with \lean{setIntegral_prod}, splits the difference using
+\lean{integral_sub}, applies the double-fiber identity to both terms, swaps
+the volume-product coordinates with \lean{Measure.prod_swap} and
+\lean{setIntegral_map}, and finishes the scalar identity by ring
+normalization.
+
+The module still has no downstream consumer: the concrete certificate in
+\lean{CvMGalerkinD2Certificate.lean} builds its $64\times64$ matrix through
+\lean{CvMGalerkinRationalMatrix.lean} instead.  The concrete $d=2$, $K=1$
+instantiation and the $N\times32$ head data are closed (item 12.22c3).  The
+duplication between the two rational-kernel routes is a cleanup candidate,
+not an open proof obligation.
+
+The redesign succeeded: the step/Haar projection, the concentration tail
+bound, the concrete $d=2$ certificate, and the $d=1$ full-spectrum regression
+certificate are all closed (items 12.22a--c3, 12.24, and 12.25).
+Per-eigenvalue bisection remains available for the histogram route of item
+12.21c.
+
+\subsection{Track B: structural rank-one perturbation}
+
+\lean{CvMEvenIndexSecular.lean} now supplies the finite-truncation
+interlacing, the infinite secular identity
+\lean{secularFunction_odd_root} / \lean{secular_sum_identity}, and the
+correctly scoped interlacing theorem
+\lean{secular_equation_interlacing_pos}.  The unguarded
+\lean{secular_equation_interlacing} was false and has been removed; the
+remaining uncentered-eigenvalue problem is recorded as obstructed rather than
+as an open proof obligation.  In general $d$, the finite
+inclusion--exclusion sum of tensor operators remains the right structural
+view; no single-tensor-product assumption is made.
+
+The row ``complete even/mixed spectrum'' is considered closed in either of
+two senses, which must be named distinctly:
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{abstract completeness}: supplied by Work Package~6;
+  \item \textbf{computable completeness}: a certified Galerkin scheme with a
+  proven tail error (item 12.25); a concrete numeric evaluation of the
+  residual trace and a non-vacuous histogram instance remain the substance of
+  item 12.21c's numeric caveat.
+\end{enumerate}
+
+\textbf{Qualification (2026-11-04).} The ``computable completeness'' above is a
+statement about the Galerkin approximation's $L^2$ tail error, \emph{not} a
+theorem identifying the even/mixed spectrum. No Lean declaration states that
+the secular zeros together with the copy eigenvalues exhaust the full ambient
+spectrum. The finite-dimensional secular engine
+(\lean{CvMSecularCompleteness.lean}, \lean{CvMSecularCopyMultiplicity.lean}) and
+the abstract $\ell^2$ lift (\lean{CvMSecularL2Lift.lean}) are closed. The
+remaining P15 items are the Hilbert tensor-power isometry, the finite spectral
+analysis of the even tensor block, and the ambient $d\ge2$ spectrum; they are
+tracked in \texttt{OPEN\_OBLIGATIONS.md}.
+
+\begin{milestone}
+\textbf{Achieved at the theorem level.}  The parametrized quantile enclosure
+(item 12.17) and the composed concentration tail bound (item 12.25) are
+Lean-checked, even though no elementary even-mode formula exists.  A concrete
+numeric interval for a chosen $K$ still requires a non-vacuous item-12.21c
+instance.
+\end{milestone}
+
+\section{Work package 8: define and prove the final test}
+
+\textbf{Status: closed August 3, 2026.}
+\lean{GeneralDCvMTest.lean} defines
+\[
+T_{n,d}=n\bar\omega_{n,d}^2,
+\qquad
+Q_d=\sum_m\lambda_mZ_m^2.
+\]
+For $\alpha\in(0,1)$, \lean{CvMCriticalValue.lean} defines the critical
+value
+\[
+q_{d,\alpha}=\inf\{q:\P(Q_d>q)\le\alpha\}.
+\]
+The required nondegenerate coordinate is supplied by
+\lean{CvMKLNonempty.lean}, which lifts an explicit positive odd tensor mode
+to an $L^2$ eigenvector.  \lean{CvMWeightedChiSquareAtomless.lean} isolates
+that coordinate and proves the null law atomless.  The Lipschitz-ramp squeeze
+in \lean{CvMOuterTailConvergence.lean} then yields exact asymptotic size,
+and rules out a conservative limsup interpretation.
+
+The rejection predicate is
+\[
+\operatorname{rejectCvM}(d,\alpha,X)
+  \quad:\!\Longleftrightarrow\quad q_{d,\alpha}<T_{n,d}(X),
+\]
+with Lean declaration \lean{rejectCvM}.  The completed test layer combines:
+\begin{itemize}[leftmargin=2em]
+  \item \lean{rejectCvM_reflection_invariant};
+  \item \lean{rejectCvM_measurableSet}, using
+  \lean{CvMOmegaBarMeasurable.lean};
+  \item \lean{rejectCvM_asymptotic_size}, giving convergence to $\alpha$;
+  \item \lean{rejectCvM_consistent_of_positive_limit}, combined with
+  \lean{consistency_ae_full} or \lean{consistency_tendstoProb_full} for
+  unconditional fixed-alternative power whenever
+  \lean{0 < popOmegaBarSqDFull P}.
+\end{itemize}
+
+\begin{theorem}[Final test theorem]
+The public layer states:
+\begin{enumerate}[leftmargin=2em]
+  \item reflection invariance of the statistic and rejection decision;
+  \item exact asymptotic null size $\alpha$;
+  \item consistency against every alternative with positive population
+  discrepancy;
+  \item the abstract critical value of the characterized weighted
+  chi-square law.
+\end{enumerate}
+Certified finite-Galerkin tail bounds are now supplied by Work Package~7
+(item 12.25); a concrete numeric critical-value interval still requires the
+item-12.21c mass-bracket data (whose 64-cell pilot bracket is vacuous) and
+is not part of statistical closure.
+\end{theorem}
+
+\begin{milestone}
+\textbf{Achieved.}  The dependency ledger has no conditional or open row on
+the path from \lean{omegaBarSqD} to a measurable reflection-invariant
+rejection rule with exact asymptotic null size and fixed-alternative power.
+\end{milestone}
+
+\section{Work package 9: theorem cleanup, packaging, and release}
+
+\textbf{Status: closed.}  The original
+\lean{src/SteinGate} migration proposal is withdrawn; see below.
+
+\subsection{Strengthen the capstone API}
+
+\textbf{Status: closed.}  \lean{GeneralDCvMTest.lean} now imports
+\lean{CvMConsistencyFull.lean} and exposes
+\lean{rejectCvM_consistent_full} (unconditional fixed-alternative power
+whenever \lean{0 < popOmegaBarSqDFull P}) plus the bundled public capstone
+\lean{rejectCvM_consistent_of_dirac}, which discharges the positivity
+hypothesis via \lean{popOmegaBarSqDFull_pos_of_dirac} for every interior
+Dirac alternative $p\in(0,1)^d$.  The proof exhibits the positive-measure
+subset $\{c_0\}\times B$ of the integrand's support (all-low corner $c_0$,
+open box $B=\{\,\textit{pt}:\forall k,\;p k<\textit{pt}\,k<(p k+1)/2\,\}$),
+on which $\textit{cvmInd}=1$ while $\textit{cornerCdf}=\prod_k\textit{pt}\,k<1$.
+All three item-13 declarations are sorry-free and verified by
+\texttt{\#print axioms} to depend only on \lean{propext},
+\lean{Classical.choice}, \lean{Quot.sound}.  The earlier conditional
+\lean{rejectCvM_consistent_of_positive_limit} is preserved as a reusable
+lower-level result.
+
+\subsection{Remove vacuity and stale claims}
+
+The former \lean{longRunCovKernel_diag_bounded_placeholder}, the sole live
+\lean{True}-valued theorem found by the refreshed scan, has been deleted and
+replaced by the real diagonal inequality \lean{longRunCovKernel_diag_abs_le}
+for a symmetric bilateral long-run covariance kernel.  No executable
+\lean{sorry}, \lean{admit}, or project \lean{axiom} exists in the release
+cone.  The stale-header review of \lean{GeneralDCvMTest.lean} (already
+current), \lean{CvMQuadraticLimit.lean} (WP4 ``remaining'' $\to$ ``closed''),
+and \lean{CvMEvenIndexSecular.lean} (false
+\lean{secular_equation_interlacing} marked REMOVED, not
+``\lean{sorry} kept'') is complete; comments no longer describe closed work
+as deferred or claim a removed false theorem retains a \lean{sorry}.  A
+refreshed whole-tree scan confirms the release cone (\lean{CvM},
+\lean{Numerics}) is \lean{sorry}/\lean{admit}-free, and a repeat scan finds no
+tactic-position \lean{sorry} or \lean{admit} anywhere under
+\lean{lean/SteinGate}: \lean{MassartDudley/MassartTheorem1.lean} is closed
+(\lean{massart_theorem1_all_eps}), so the earlier three-token caveat no longer
+applies.
+
+\subsection{Reorganize and package the repository}
+
+\textbf{Status: closed, with the migration proposal withdrawn.}  The
+canonical source tree is \lean{lean/SteinGate}, matching
+\lean{lakefile.toml}'s \lean{srcDir = "lean"} and the module naming
+\lean{SteinGate.X} $\leftrightarrow$ \lean{lean/SteinGate/X.lean}.  No
+\lean{src/} tree is planned: moving the library would break every import and
+serve no packaging purpose.  There is deliberately no root
+\lean{SteinGate.lean} aggregator; the Lake glob \lean{SteinGate.+} is the
+package root, and \texttt{AGENTS.md} records the absence as intentional.
+
+All \lean{.lean} sources under \lean{lean/} are tracked.  The repository has a
+pinned \lean{lean-toolchain} (v4.34.0-rc2), \lean{lakefile.toml}, and
+\lean{lake-manifest.json} (9 packages at verified upstream revisions), plus
+README, MIT license, \lean{CITATION.cff}, and contribution notes.
+\lean{.github/workflows/lean-build.yml} cold-builds the package, imports the
+whole library in one environment, and checks the capstone axiom footprints.
+The \texttt{.gitignore} is targeted rather than a blanket exclusion of
+\lean{.lean} files.
+
+\begin{milestone}
+\textbf{Achieved.}  CI builds from a fresh checkout without local path
+assumptions; every public capstone has a scope note and an axiom report; all
+Lean sources are tracked.  The post-closure state is tagged
+\texttt{general-d-cvm-test-statistical-closure-2026-11-02} (2026-11-02),
+superseding the 2026-08-04 tag.
+\end{milestone}
+
+\clearpage
+\section{Recommended implementation order}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\setlength{\parskip}{0pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{ThreePartTable}
+\begin{TableNotes}[flushleft]
+\footnotesize
+\raggedright
+\item[a] \lean{Numerics/D2HistogramArtifact.lean} (\lean{sigPos}, \lean{sigNeg}); \lean{Numerics/ExactConvolutionCRTFixture.lean} (\lean{ntConvCRT}, \lean{natLinConv}); \lean{weightedChiSq1_cellMass_bounds_lambdaBracket}; \lean{Numerics/D2CellMassAnalytic.lean}; \lean{Numerics/D2CellMassCertificate12.lean} (\lean{d2_cert12_wf}, \lean{d2_cert12Lo_wf}); \lean{Numerics/D2Transport.lean}; \lean{Numerics/D2FinalBracket.lean} (\lean{d2_tail_bracket}, \lean{pLoFast}, \lean{pHiFast}).
+\item[b] \lean{log_one_sub_le}, \lean{log_one_sub_le_sharp}, \lean{singleWeightedChiSq_mgf_le}, \lean{weightOpNorm}, \lean{le_weightOpNorm}, \lean{weightedChiSq_mgf_le}, \lean{weightedChiSq_tail_le} (in \lean{CvMTestIntegrable.lean}), \lean{galerkinResidual_tail_le_of_cert}; sha256:\texttt{eaea7638cdf55861}+\texttt{ce7a5cd390cf7e24}.
+\item[c] \lean{d2_headBasisActiveReal_orthonormal}, \lean{d2_head_tail_le_exp}, \lean{d2_composed_tail_bound}; the former \lean{native_decide} axiom was eliminated by the structural \lean{d2_headBasisFin_orthonormal} proof. A non-vacuous numeric critical-value interval still needs a finer item-12.21c instance.
+\item[d] \lean{rejectCvM_consistent_full}, \lean{popOmegaBarSqDFull_pos_of_dirac}, \lean{rejectCvM_consistent_of_dirac} in \lean{CvMConsistencyFull.lean} and \lean{GeneralDCvMTest.lean}; the positivity theorem exhibits the positive-measure subset $\{c_0\}\times B$ of the integrand support; sha256:\texttt{0f62e05fbace08db}+\texttt{756d8c2a4603e40f}.
+\item[e] \lean{diag_cov_lag_zero_le_two}, \lean{longRunCovKernel_diag_abs_le} in \lean{GeneralDCvMMixingTraceClass.lean} (standard three axioms); header corrections in \lean{CvMEvenIndexSecular.lean}, \lean{CvMQuadraticLimit.lean}, \lean{GeneralDCvMTest.lean}; the release cone (\lean{CvMIndependence}, \lean{Numerics}) has no proof-position \lean{sorry}/\lean{admit}.
+\item[f] Pilot: \lean{CvMGalerkinD2Certificate.lean} ($m=4$, $N=64$, $r=32$) compiles sorry-free; \lean{d2_headBasisFin_orthonormal} is structural (no \lean{native_decide}). Larger instance: \lean{CvMGalerkinD2K3Certificate.lean} ($m=64$, $N=16384$, $r=32$) certifies the orthonormal head basis, residual-trace cast-soundness, and the specialized closed form.
+\item[g] Every \texttt{.lean} file under \lean{lean/} is tracked; \lean{lean-toolchain} is pinned at \lean{leanprover/lean4:v4.34.0-rc2}; \lean{lake-manifest.json} pins 9 packages to verified upstream revs; root-level \lean{README.md}, \lean{LICENSE} (MIT), \lean{CITATION.cff}, and \lean{CONTRIBUTING.md} are in place; \lean{.github/workflows/lean-build.yml} cold-builds on push and PR with a manifest-keyed cache, imports the whole library in one environment, and checks the capstone axiom footprints.
+\item[h] \lean{lean/SteinGate} (\lean{srcDir = "lean"}) is the canonical layout; no \lean{src/} tree and no \lean{SteinGate.lean} aggregator (AGENTS.md).
+\item[i] Repository metadata and CI are in place; the post-closure state is tagged \texttt{general-d-cvm-test-statistical-closure-2026-11-02} (full build exit 0; the axiom audit passes on the standard three axioms).
+\end{TableNotes}
+\begin{longtable}{@{}L{0.05\linewidth}L{0.32\linewidth}L{0.35\linewidth}L{0.21\linewidth}@{}}
+\caption{Recommended dependency-respecting implementation order.}
+\label{tab:recommended-implementation-order}\\
+\toprule
+Order & Module or work item & Primary output & Status/risk \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\small\itshape
+Table~\ref{tab:recommended-implementation-order} continued from the previous page.}\\
+\toprule
+Order & Module or work item & Primary output & Status/risk \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r@{}}{\small\itshape Continued on the next page.}\\
+\endfoot
+\bottomrule
+\insertTableNotes
+\endlastfoot
+0 & \lean{GeneralDCvMReflectionInvariance.lean} & formal origin invariance & closed \\
+1 & WP5 operator modules & bounded positive self-adjoint compact operator & closed \\
+2 & WP6 Parts I--IV & countable summable nonzero spectrum & closed \\
+3 & Gaussian-modification items 1--3 & joint measurability, moments, finite $Q_+$ & closed \\
+4 & \lean{CvMLimitHatMemLp.lean}, \lean{CvMLimitHatLp.lean} & final $L^2$ representative packaging & closed \\
+5 & \lean{CvMLimitApproxLp.lean}, \lean{CvMLimitHatLpMeasurable.lean} & measurable $H_d$-valued limit element & closed \\
+6a & \lean{CvMLimitHatKLCoord.lean} & cross moments and measurable raw coordinates & closed \\
+6b & \lean{CvMKLCoordCovariance.lean} & $\E[Y_mY_n]=\lambda_m\delta_{mn}$ & closed \\
+6c & \lean{GaussianL2Limit.lean}, \lean{CvMKLJointGaussian.lean} & scalar Gaussian closure and static Cram\'er--Wold & closed \\
+6d & \lean{CvMLimitCoordApproxL2.lean} & mean-square and projected $L^2$/$L^1$ convergence & closed \\
+6e & \lean{CvMLimitProcessLinearGaussian.lean} & exact finite-coordinate Gaussian laws & closed \\
+6f & \lean{CvMLimitApproxProjectionGaussian.lean} & scalar Gaussian law of every Hilbert projection & closed \\
+6g & \lean{CvMKLJointGaussianFinal.lean} & exact finite KL-vector Gaussian laws & closed \\
+6h & \lean{CvMKLKernelSupport.lean} & a.s. support on the closed nonzero spectral span & closed \\
+6i & \lean{CvMKLParseval.lean} & Hilbert basis, Parseval, and summability companions & closed \\
+6j & \lean{CvMKLNormalizedCoordinates.lean} & coherent measurable standard coordinates & closed \\
+6k & \lean{CvMKLWeightedChiSquare.lean} & measurable integrable weighted-series identity & closed \\
+6l & \lean{CvMKLIndependence.lean} & mutual independence of the standard coordinates & closed \\
+7 & \lean{CvMRawQuadraticIdentity.lean} & exact statistic identity and boundary-anchor audit & closed \\
+8 & raw/unrelativized process assembly & unrelativized path convergence & closed \\
+9 & \lean{CvMQuadraticLimit.lean}, \lean{CvMSpectralIdentification.lean} & full untruncated weighted chi-square null limit & closed \\
+10 & \lean{CvMConsistencyFull.lean} & remove \lean{hconv} & closed August 3, 2026 \\
+11 & \lean{GeneralDCvMTest.lean} & size, invariance, measurability, and unconditional power wrapper & closed; API strengthening and bundled positivity capstone closed in item 13 \\
+12.0 & finite Hermitian spectral-API spike & confirm direct Mathlib diagonalization, nonnegative eigenvalues, and trace identities & closed \\
+12.1 & \lean{CvMGalerkinFiniteRank.lean} & exact identity between the dyadic $L^2$ approximant norm and the finite Galerkin quadratic & closed \\
+12.2 & \lean{CvMGalerkinGaussianLaw.lean} & exact finite multivariate Gaussian law and Hermitian positive-semidefinite weighted covariance matrix & closed \\
+12.3 & finite Galerkin spectral-law module & diagonalization of the finite covariance and finite weighted chi-square representation & closed \\
+12.4 & Galerkin continuum-error module & quadratic $L^1$ bound and the resulting probability estimate from the $d/4^K$ mean-square error & closed \\
+12.5 & \lean{CvMGalerkinCriticalValue.lean} & abstract enclosure
+$q_{K,\alpha+\rho}-\eta\le q_{d,\alpha}\le
+q_{K,\alpha-\rho}+\eta$ & closed \\
+12.6 & \lean{CvMGalerkinExactMatrix.lean} & square-root-free characteristic-polynomial transfer to $C_K\operatorname{diag}(w)$ & closed \\
+12.7 & \lean{CvMGalerkinNumericalThreshold.lean} & direct critical-value enclosure from supplied finite-law thresholds and a rational continuum-error check & closed \\
+12.8 & \lean{CvMGalerkinActiveGrid.lean} & exact active-cell weight, zero boundary weight, and reduction of the quadratic to the active grid & closed \\
+12.9 & \lean{CvMGalerkinRationalMatrix.lean} & exact rational covariance matrix and stable choice-free reindexing as a matrix on \lean{Fin N} & closed \\
+12.10 & \lean{Numerics/HermitianInertiaSpike.lean} & Sylvester inertia under general rational congruence, actual-eigenvalue sign counts, shifted eigenvalue counts, and the exchange-matrix regression & closed; \texttt{dbe2918}, \texttt{b6fb355} \\
+12.11 & \lean{Numerics/RationalCongruence.lean} & certificate $\{\texttt{basis},\texttt{basisInv},\texttt{diag}\}$, executable \lean{verify}, \lean{verify_sound}, and a \lean{native_decide} fixture & closed; \texttt{e5616b3} \\
+12.12 & \lean{CvMGalerkinRationalHead.lean} & rational orthonormal head basis, $S=V^{\mathsf T}C_{\rm active}V$, exact residual trace, and $0\le Q_K^{\rm head}\le Q_K$ & closed; \texttt{743b066} \\
+12.13 & \lean{CvMGalerkinHeadTail.lean} & $\E[Q_K-Q_K^{\rm head}]=\tau_K$, Markov residual bound, and two-sided head/full tail coupling & closed; \texttt{0b9cd10} \\
+12.14 & \lean{Numerics/GaussianIntervalMass.lean} & executable rational standard-Gaussian interval-mass checker and absolute-tail bound & closed; \texttt{7618565} \\
+12.15 & \lean{Numerics/WeightedChiSquareBoxTail.lean} & complete-grid checker proving $p_{\rm lo}\le\P(\sum_i\lambda_iZ_i^2>q)\le p_{\rm hi}$ for bracketed weights & closed; \texttt{3d267ff} \\
+12.16 & \lean{CvMGalerkinHeadDiagonalization.lean} & active-grid Gaussian law and exact head law $c\sum_i\theta_iZ_i^2$ for the unweighted head eigenvalues & closed; \texttt{0976928} \\
+12.17 & \lean{CvMGalerkinPracticalCertificate.lean} & parametrized box-tail, head-tail, and continuum assembly proving $c q_{\rm lo}-\eta\le q_{d,\alpha}\le c q_{\rm hi}+s+\eta$ & closed; \texttt{b0671de} \\
+12.18 & concentrated-residual and sequential-convolution diagnostic & external calculations select $r=32$ and produce two-sided tail brackets of width $0.0011$--$0.0016$ containing the Imhof reference & diagnostic closed; not kernel-checked \\
+12.19 & \lean{Numerics/WeightedChiSquareConvolutionTail.lean} & generic convolution soundness, finite fold, executable \lean{verify}/\lean{verify_sound}, and an exact schoolbook fixture & closed; sha256:\texttt{4e5f03d0e460e4e1} \\
+12.20a & \lean{lean/SteinGate/Numerics/ExactNTT.lean} & root orthogonality, direct forward/inverse NTT specifications, and \lean{intt_ntt} & closed; \texttt{96e4d41} \\
+12.20b & NTT convolution theorem & \lean{ntt_cyclicConv}; zero-padding theorem \lean{cyclicConv_zpad_eq_linear} recovers linear convolution & closed; \texttt{5ede0cd} \\
+12.20c & recursive radix-$2$ NTT & executable $O(N\log N)$ forward/inverse transforms proved equal to the direct specifications, exact small fixtures, and a length-$32768$ practical check & closed; \texttt{a16ab61}, \texttt{07fd918} \\
+12.20d & \lean{CRTReconstruction.lean}, \lean{ExactConvolutionCRT.lean} & exact bounded natural-number convolution from certified residues via the executable radix-$2$ NTT and CRT & closed; \texttt{c3eee85} \\
+12.20e & rational-histogram adapter and fold wiring & fixed-scale \lean{NumRep}, directionally rounded fast steps, folded domination theorems, length-$65536$ CRT-ready arithmetic, and \lean{FastConvolutionTailCertificate} & closed; \texttt{00ed72e}, \texttt{47f4740} \\
+12.21a & \lean{WeightedChiSquareHistogram.lean} & rational square-root brackets, the mirrored Gaussian event identity, atomless boundary handling, and certified one-cell weighted-$\chi^2_1$ mass bounds & closed; \texttt{262c535} \\
+12.21b & \lean{WeightedChiSquareHistogramAssembly.lean} & generalized numerator-array domination, shared-scale cell rounding, and a sound two-sided \lean{WeightedChiSqFastCertificate} & closed; \texttt{461a91d} \\
+12.22a & \lean{CvMStepHaarProjection.lean}, projection geometry & bundled cell-average orthogonal projection, step-subspace identity, idempotence, self-adjointness, normal equations, and measurable random-path corollary & closed; sha256:\texttt{7afaa5daf118ecf9} \\
+12.22b & step-coordinate Gaussian law & joint Gaussian cell coordinates and exact double-cell-integral covariance formula & closed \\
+12.22c1 & \lean{CvMCellIntegralMinKernel.lean} & exact rational double-cell integral for the $\min(x,y)$ kernel branch & closed; sha256:\texttt{e5758ccefdb7d981} \\
+12.22c2 & \lean{CvMCellIntegralCovAssembly.lean}, generic exact covariance bridge & all ten fiber, Fubini, Boolean-dispatch, product-integral, and step-basis covariance declarations, culminating in \lean{cvmCovOperator_stepBasis_inner_eq_active_closed_form} & closed; zero \lean{sorry}, zero warnings; sha256:\texttt{81576ecdd14b3960} \\
+12.22c3 & concrete $d=2$ step certificate & exact rational $N\times N$ covariance matrix and a checked rational $N\times32$ head basis, with $N=2^d m^d$ & closed; pilot and $d=2,K=3$ instance certified\tnote{f}; sha256:\texttt{6f512369a1c6e265} \\
+12.21c (after 12.22c3) & concrete histogram artifacts and CRT runtime integration & Closed (Lean assembly). Inertia sub-item: the $r{=}32$ head-covariance inertia (\texttt{sigPos}=12, \texttt{sigNeg}=0, nullity $20$) is certified by a checked rational congruence. The \texttt{ntConvCRT} fold execution certifies the full NTT$\to$CRT$\to$\texttt{ZMod.val} backend against \texttt{natLinConv}, including a two-prime case. The per-cell-bracket mechanism handles an irrational weight enclosed in a rational bracket. Rational $12\times64$ data generated 2026-11-02. The Lean assembly is closed: 768 sharp per-cell bounds, two twelve-term certificates with standard-axiom well-formedness, 1536 per-cell transports, and the composed real bracket \texttt{pLoFast} $\le P(S>24) \le$ \texttt{pHiFast}.\tnote{a} \emph{Numeric caveat (2026-11-04):} on the 64-cell down-scaled pilot that bracket is valid but vacuous ($[-21745.08,\,1]$): the per-term upper surrogates sum to $1.13$--$6.51$ instead of $\approx 1$, so the 12-fold fold is dominated by the product of the per-term totals ($21746.6$). The cause is the rectangle density bound on $z$-intervals of length up to $\approx 8$ (error $\approx h/(8\theta)$), not the assembly. A useful instance needs Gaussian CDF enclosures at the 65 cell boundaries (telescoping differences) or the designed $N{=}24000$ grid. & closed (certified CDF instance; two-sided bracket at $q=16.5$, upper bound at $q=24$) \\
+12.23 & \lean{CvMResidualConcentration.lean} & log remainder bounds, centered weighted-$\chi^2$ MGF, total operator norm, Laurent--Massart tail, and the generic residual certificate\tnote{b} & closed \\
+12.24 & $d=1$ full-spectrum regression certificate (design item 29) & compare the generic certified pipeline with the known complete one-dimensional spectrum & closed \\
+12.25 & \lean{CvMEvenMixedGalerkin.lean} & public computational capstone: composed tail bound $P(Q>h(t)+s)\le e^{-t}+\tau_w/s$ for the $d=2$, $K=1$ pilot & closed; headline theorems on the standard three axioms\tnote{c}; sha256:\texttt{cb615fb2ca7e9dfd} \\
+13 & test-capstone strengthening & unconditional fixed-alternative power, concrete positivity, and the bundled Dirac capstone\tnote{d} & closed; standard three axioms \\
+14 & vacuity and status audit & deleted the last vacuous theorem; settled the trace-class claim with a lag-zero variance bound and a uniform diagonal kernel bound; corrected the mixing and WP4 headers; reran the release-import proof-hole audit\tnote{e} & closed; medium--high \\
+15 & Lake/Git recovery & track all Lean files; pinned cold-buildable package and CI & closed\tnote{g} \\
+16 & source-tree migration & originally proposed \lean{src/SteinGate} hierarchy & withdrawn\tnote{h} \\
+17 & GitHub submission & README, license, citation, contribution guide, tagged release & closed\tnote{i} \\
+\end{longtable}
+\end{ThreePartTable}
+\endgroup
+
+\subsection*{Dependency-order audit (2026-11-04)}
+
+The order column is checked against the live import graph.  After the three
+layering corrections below, every direct \lean{import} edge between modules
+named in the table points to an earlier row, and the transitive closure has no
+remaining inversion either.
+
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Row 10 no longer imports the Galerkin track.}
+  \lean{CvMConsistencyFull.lean} used \lean{CvMGalerkinActiveGrid.lean}
+  (row 12.8) for one lemma about the mass of a corner under
+  \lean{cornerMeasure}\footnote{\lean{cornerMeasure_singleton}, used at
+  \lean{CvMConsistencyFull.lean:311}.}; that lemma now lives in
+  \lean{CvMCornerMeasureFubini.lean}, next to the definition of
+  \lean{cornerMeasure}.  The \lean{GeneralDCvMTest.lean} wrapper therefore
+  depends only on rows 0--10.
+  \item \textbf{The WP0 corner-measure module no longer imports the mixing
+  track.}  \lean{CvMCornerMeasureFubini.lean} carried an unused
+  \lean{import SteinGate.CvM.GeneralDCvMMixingTraceClass} (row 14).  Because
+  \lean{CvMCoreMeasure} and most of WP4--WP6 sit downstream, that single line
+  made rows 4--9 inherit a transitive edge to row 14.  It is removed.
+  \item \textbf{The D2 pilot data moved down.}  The active-index equivalence,
+  the head-basis matrices, and the head-covariance eigenvalue
+  block\footnote{\lean{d2_activeEquivFin}, \lean{d2_headBasisActiveQ},
+  \lean{d2_headBasisActiveReal}, \lean{d2_headCovRaw},
+  \lean{d2_eigenvalues}.} now live in \lean{CvMGalerkinD2Certificate.lean}
+  (row 12.22c3) rather than in the \lean{CvMEvenMixedGalerkin.lean} capstone
+  (row 12.25).  \lean{Numerics/D2EigenvalueBridge.lean} imports the
+  certificate module, so item 12.21c depends on 12.22c3 but not on rows 12.23
+  or 12.25.
+\end{enumerate}
+
+The resulting order is
+\begin{multline*}
+ 0\text{--}9,\ 10,\ 11,\ 12.0\text{--}12.17,\ 12.18\text{--}12.20e,\
+ 12.21a,\ 12.21b,\\
+ 12.22a,\ 12.22b,\ 12.22c1,\ 12.22c2,\ 12.22c3,\
+ 12.21c,\ 12.23,\ 12.24,\ 12.25,\ 13\text{--}17,
+\end{multline*}
+with zero remaining inversions.  The label \texttt{12.21c} is historical; it
+executes after \texttt{12.22c3}.
+
+\noindent\textit{Hash convention.} In the Status column, entries tagged
+\texttt{sha256:} give a 16-character prefix of the SHA-256 digest of the named
+\lean{.lean} artifact(s) (items 12.19, 12.22a, 12.22c1--c3, 12.23, 12.25, 13;
+two-file rows join the two digests with \texttt{+}). Older entries showing only a
+7-character hex are git blob short hashes captured at the row's last update and
+may lag subsequent edits to the file.
+
+\begin{milestone}
+\textbf{Statistical closure reached; Galerkin closure reached at the theorem
+level.}  Items 0--11 are mathematically closed.  The test dependency closure
+contains the exact finite statistic, raw-process and quadratic limits, abstract
+spectral law, independent KL coordinates, atomless critical-value theory,
+measurable reflection-invariant decision, and unconditional fixed-alternative
+consistency.
+
+Galerkin stages 12.0--12.25 are closed; item 12.21c's Lean assembly is
+closed, although its 64-cell pilot bracket is vacuous.  Stages 12.0--12.17
+supply the finite law, continuum error, abstract quantile enclosure, active-grid
+reduction, exact rational matrix, shifted-inertia and rational-congruence
+checkers, rational head compression, residual-tail coupling, Gaussian interval
+masses, weighted-chi-square box tails, the exact head weighted-chi-square law,
+and the parametrized certified-interval assembly.  Stage 12.18 records the
+external feasibility diagnostic; 12.19--12.20 close the generic convolution
+layer, exact NTT, bounded natural CRT convolution, and fast folded checker;
+12.21a--12.21b close the generic one-cell and full-histogram
+weighted-$\chi^2_1$ machinery; 12.22a--c3 close the orthogonal-projection
+geometry, the $\min(x,y)$ cell integral, the generic fiber/Fubini/covariance
+bridge, and the $d=2$, $K=1$ rational instance; 12.23 closes the
+Laurent--Massart tail and residual certificate; 12.24 closes the $d=1$
+regression; 12.25 closes the composed tail bound.
+
+Item 12.21c's assembly is closed: the per-cell-bracket mechanism is proved
+by \lean{weightedChiSq1_cellMass_bounds_lambdaBracket}, the inertia sub-item
+is closed in \lean{D2HistogramArtifact.lean}, the \lean{ntConvCRT} fold
+execution is closed in \lean{ExactConvolutionCRTFixture.lean}, and the 768
+per-cell bounds, the two twelve-term certificates, the 1536 per-cell
+transports, and the composed real bracket \lean{d2_tail_bracket} are in the
+\lean{Numerics/D2*} chain.  The rational $12\times64$ data was generated
+2026-11-02 (\texttt{numerics\_data/d2\_pilot\_brackets\_64.json}).  On the
+64-cell pilot the bracket is valid but vacuous ($[-21745.08,1]$); a useful
+instance needs Gaussian CDF enclosures at the 65 cell boundaries or the
+designed $N=24000$ grid.  The mesh convention is fixed to $m=4^K$, with the
+pilot at $d=2$, $K=1$, $m=4$, $N=64$, $r=32$.
+
+Items 13--15 and 17 are closed.  Item 16 is withdrawn: \lean{lean/SteinGate} with
+\lean{srcDir = "lean"} is the canonical layout, and no \lean{SteinGate.lean}
+aggregator is permitted.  The post-closure state is tagged
+\texttt{general-d-cvm-test-statistical-closure-2026-11-02}; the older
+\texttt{general-d-cvm-test-statistical-closure} tag (2026-08-04) predates the
+Galerkin, mixing, and packaging work.
+\end{milestone}
+
+
+\section{Verification policy}
+
+Each work package should satisfy the following checks before the ledger is
+updated:
+\begin{enumerate}[leftmargin=2em]
+  \item run \texttt{\#print axioms} on every headline theorem;
+  \item reject declarations with conclusion \lean{True} as placeholders;
+  \item keep numerical diagonalization outside the trusted base, but import
+  only certificates that Lean verifies by exact or interval arithmetic;
+  \item add $d=1$ and $d=2$ regression theorems whenever a general-$d$
+  definition changes;
+  \item maintain separate names for pointwise eigenvalue bounds, trace
+  identities, abstract spectral existence, and explicit eigenpairs;
+  \item update module scope notes immediately when an obligation closes, so
+  stale headers do not contradict the actual theorem inventory;
+  \item commit working-tree-only files before citing them as closed in this
+  ledger.
+\end{enumerate}
+
+The final audit should mechanically search the dependency closure of
+\lean{GeneralDCvMTest.lean} for \lean{sorry}, \lean{admit}, vacuous
+\lean{True}-valued theorems, and unproved interface hypotheses.
+
+\section{Exit criteria}
+
+The project is complete at two distinct levels.
+
+\textbf{Statistical closure} is reached when Lean proves
+\[
+T_{n,d}\Rightarrow Q_d,\qquad
+\limsup_n\P_0(T_{n,d}>q_{d,\alpha})\le\alpha,\qquad
+\P_F(T_{n,d}>q_{d,\alpha})\to1
+\]
+for every fixed alternative with positive population discrepancy, and when
+the decision is reflection-invariant.
+
+\textbf{Spectral-computational closure} is reached when the law of $Q_d$ can
+be approximated by a finite certified eigenvalue list with a Lean-proved tail
+error.  Elementary closed forms for every even or mixed mode are desirable,
+but they are not part of the minimal completion criterion.
+
+This separation keeps a difficult symbolic spectral problem from delaying a
+fully rigorous general-$d$ CvM test.
+
+\end{document}

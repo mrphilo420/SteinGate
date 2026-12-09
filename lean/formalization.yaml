@@ -1,0 +1,633 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# Project SteinGate — formalization catalogue, formalization.yaml v0.4.
+#
+# `sources` are the manuscripts; `status.main_results` are the declarations that prove each
+# paper's headline statement; `alignment` indexes the per-paper evidence maps, which are the
+# authoritative statement-by-statement maps.
+#
+# Declaration names are `SteinGate.<name>`; module paths are repository-relative.
+
+version: v0.4
+project:
+  name: Project SteinGate
+  description: Lean 4 formalization of Stein's method, blocking central limit theorems for alpha-mixing
+    random fields, Lee-Yang characteristic-function techniques, lattice local CLTs on Z^d, Cramer-von
+    Mises machinery for spatial randomness, and empirical-process, DKW and bootstrap results.
+  authors:
+  - Marco Mandap
+  responsible_maintainers:
+  - Marco Mandap
+  license: MIT
+repository:
+  role: substantive-development
+sources:
+- title: 'Berry–Esseen foundation note: the pointwise lattice local-CLT via a Fourier-inversion-distance
+    route'
+  authors:
+  - Marco Mandap
+  id: ../papers/01_berryesseen/manuscript.pdf
+  type: article
+  relationship: formalizes
+  license: MIT
+  author_endorsement: participated
+  note: 'Paper configuration: LOCKED. Reports the M5a–M5e chain: the CF-distance cubic envelope and the
+    finite Fourier inversion for a lattice measure. The paper states no asymptotic rate; the rate extraction
+    belongs to paper 4.'
+- title: The Lee–Yang CF-magnitude route to the sharp |F|⁻¹ local-CLT
+  authors:
+  - Marco Mandap
+  id: ../papers/02_leeyang/manuscript.pdf
+  type: article
+  relationship: formalizes
+  license: MIT
+  author_endorsement: participated
+  note: 'Paper configuration: DRAFT. Lee–Yang supplies the method: product-form decay of the characteristic-function
+    magnitude. The i.i.d. Bernoulli occupancy law is the worked case. The sharp per-site cubic carries
+    the factor p(1-p), which removes an earlier side condition.'
+- title: Stein's method and the blocking CLT for α-mixing random fields
+  authors:
+  - Marco Mandap
+  id: ../papers/03_stein_blocking/manuscript.pdf
+  type: article
+  relationship: formalizes
+  license: MIT
+  author_endorsement: participated
+  note: 'Paper configuration: DRAFT. Abstract scope only: no lattice geometry. The limit theorem needs
+    a bounded first absolute moment and no tightness or subsequence argument.'
+- title: The honest lattice local-CLT rate from blocking data
+  authors:
+  - Marco Mandap
+  id: ../papers/04_latticerate/manuscript.pdf
+  type: article
+  relationship: formalizes
+  license: MIT
+  author_endorsement: participated
+  note: 'Paper configuration: DRAFT. The honest exponents are |F|⁻¹ᐟ⁵⁴ (route-matching) and |F|⁻¹ᐟ⁷² (optimized);
+    honest_rate_exponents locks in the -1/18, -1/72, -1/54 bookkeeping. The paper never states |F|⁻⁵ᐟ²⁷
+    or |F|⁻¹ᐟ²⁷.'
+- title: 'Lattice CLTs on ℤ^d: geometry, dimensional unification, finite-range functoriality'
+  authors:
+  - Marco Mandap
+  id: ../papers/05_lattice_zd_functoriality/manuscript.pdf
+  type: article
+  relationship: formalizes
+  license: MIT
+  author_endorsement: participated
+  note: 'Paper configuration: DRAFT. Verifies the geometric and threshold layer feeding paper 3''s abstract
+    blocking CLT, not the abstract CLT itself. The formalization corrected the vanishing quantity in the
+    block-radius condition from m^{4d+1} to m^{4d}.'
+- title: 'The occupancy-thinned blocking CLT: a capstone rate transfer'
+  authors:
+  - Marco Mandap
+  id: ../papers/06_occupancy_thinned/manuscript.pdf
+  type: article
+  relationship: formalizes
+  license: MIT
+  author_endorsement: participated
+  note: 'Paper configuration: DRAFT. The reduction is an exact Finset identity, so paper 4''s rate transfers
+    verbatim. The former True-placeholder blockingCLT_occupancyThinned_rate was deleted on 2026-07-02.'
+- title: 'Mixing foundations: Fréchet–Hoeffding bounds, α-mixing, and the ℝ² integrability theorem'
+  authors:
+  - Marco Mandap
+  id: ../papers/07_foundations_integrability/manuscript.pdf
+  type: article
+  relationship: formalizes
+  license: MIT
+  author_endorsement: participated
+  note: 'Paper configuration: DRAFT. The dependency root of the 7-paper series: the sharp 1/4 indicator-covariance
+    bound and the θ>2 threshold, proved in both directions. The infill-increasing-domain material is a
+    self-contained aside inside Integrability.lean.'
+- title: The finite Lévy–Ottaviani maximal inequality and its branching to bracketing-entropy Donsker
+    theory
+  authors:
+  - Marco Mandap
+  id: ../papers/08_ottaviani_donsker_route/manuscript.pdf
+  type: article
+  relationship: formalizes
+  license: MIT
+  author_endorsement: participated
+  note: 'Paper configuration: DRAFT. OttavianiLevy.lean is closed; Entropy.lean is a hypothesis interface
+    whose general bracket-class discharge is the named open residual. Concrete instances are closed in
+    GineNicklOssianderConcreteInstance.lean, GineNicklEmpiricalCDFConcreteInstance.lean and OssianderMultiLevelInstance.lean.'
+- title: General-d origin-invariant Cramér–von Mises test for complete spatial randomness
+  authors:
+  - Marco Mandap
+  id: ../papers/09_multivariate_cvm_csr/manuscript.pdf
+  type: article
+  relationship: formalizes
+  license: MIT
+  author_endorsement: participated
+  note: 'Paper configuration: PROPOSED. A standalone cluster, not part of the CARVING_PLAN.md Component
+    A DAG. The statistic equals the classical d=1 rank formula and Zimmerman''s own d=2 statistic. The
+    exact asymptotic null distribution as a quadratic functional is left open.'
+- title: Carathéodory theory of ODEs
+  authors:
+  - Marco Mandap
+  id: ../papers/10_caratheodory_ode
+  type: article
+  relationship: formalizes
+  license: MIT
+  author_endorsement: participated
+  note: 'Paper configuration: PROPOSED. Existence, maximal extension, uniqueness and flow differentiability
+    for vector-valued ODEs under L¹-integrable majorants, without classical C¹ continuity of the right-hand
+    side.'
+- title: Dependence-robust origin-invariant Cramér–von Mises test
+  authors:
+  - Marco Mandap
+  id: ../papers/11_dependence_robust_cvm/manuscript.pdf
+  type: article
+  relationship: formalizes
+  license: MIT
+  author_endorsement: participated
+  note: 'Paper configuration: PROPOSED. A Monte Carlo simulation study with real-data validation. The
+    Lean support covers the statistic, its closed form, and the shift test''s finite-sample size control.
+    The Glivenko–Cantelli divergence result itself is not formalized.'
+- title: A finite-sample bivariate independence Cramér–von Mises statistic
+  authors:
+  - Marco Mandap
+  id: ../papers/12_bivariate_independence_cvm/manuscript.pdf
+  type: article
+  relationship: formalizes
+  license: MIT
+  author_endorsement: participated
+  note: 'Paper configuration: PROPOSED. The Blum–Kiefer–Rosenblatt/Hoeffding rank statistic for two co-located
+    fields, with an O(n²) computing formula and closed forms in the extremal dependence cases. The asymptotic
+    null distribution is explicitly not claimed.'
+- title: The Lee–Yang arc condition and sharp local limit theorems for dependent Ising occupancy fields
+  authors:
+  - Marco Mandap
+  id: ../papers/13_leeyang_arc_condition/manuscript.tex
+  type: article
+  relationship: formalizes
+  license: MIT
+  author_endorsement: participated
+  note: 'Paper configuration: DRAFT. The arc condition is a verifiable sufficient criterion for a sharp
+    local CLT on dependent fields. It is discharged unconditionally at odd cardinality and on the even-length
+    1D Ising cycle.'
+- title: The toroidal shift bootstrap
+  authors:
+  - Marco Mandap
+  id: ../papers/14_toroidal_shift_bootstrap/manuscript.pdf
+  type: article
+  relationship: formalizes
+  license: MIT
+  author_endorsement: participated
+  note: 'Paper configuration: PROPOSED. The rank-uniformity argument holds for any statistic. The statistic-level
+    hypothesis (no ties among the resampled values) is discharged for omegaBarSqD at every n >= 1, d >=
+    1, B >= 1 through the multivariate-polynomial degree cluster.'
+- title: General-d origin-invariant CvM test, JMVA version
+  authors:
+  - Marco Mandap
+  id: ../papers/15_cvm_origin_invariant_jmva/manuscript.pdf
+  type: article
+  relationship: formalizes
+  license: MIT
+  author_endorsement: participated
+  note: 'Paper configuration: PROPOSED. A journal-facing re-framing of paper 11''s formalization for the
+    Journal of Multivariate Analysis. It adds no new Lean code. Novelty is claimed only for the all-odd
+    tensor eigenfunctions and the CvM-specific even cross-moment. The complete even and mixed spectral
+    identification remains open.'
+related_formalizations:
+- id: https://github.com/leanprover-community/mathlib4
+  relationship: builds-on
+classification:
+  arxiv:
+  - math.PR
+  - math.ST
+  msc2020:
+  - 60F05
+  - 60G60
+  - 62G10
+  - 62E17
+automation:
+  methods:
+  - method: agent
+    framework: OpenCode / Claude Code with the local steingate-* skills
+    tool_setup: The pipeline skills (steingate-pipeline, steingate-proof-doctor, steingate-build-doctor,
+      steingate-paper-format, steingate-citation-check) dispatch deep-research, mathematical-prover, academic-paper
+      and academic-paper-reviewer.
+    notes: The author sets the paper slice and locks each paper_configuration_record.md; the agent does
+      proof search, drafting, review simulation and the citation check.
+status:
+  scope: 'Seventeen planned papers; fifteen directories are drafted, with #8 and #9 carved but not drafted.
+    466 Lean modules under a single project namespace, 14 unresolved sorries.'
+  sorry_count: 14
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  main_results:
+  - declaration: SteinGate.charFun_sub_gaussian_le_cubic
+    file: lean/SteinGate/Lattice/BerryEsseen.lean
+    sorry_count: 0
+  - declaration: SteinGate.leeYang_charFun_magnitude_le
+    file: lean/SteinGate/Lattice/LeeYang.lean
+    sorry_count: 0
+  - declaration: SteinGate.eq_gaussianReal_of_stein_identity
+    file: lean/SteinGate/Lattice/SteinCharacterization.lean
+    sorry_count: 0
+  - declaration: SteinGate.integral_abs_one_sub_le_sqrt
+    file: lean/SteinGate/Lattice/LatticeRate.lean
+    sorry_count: 0
+  - declaration: SteinGate.card_ball_le
+    file: lean/SteinGate/Lattice/LatticeCLT.lean
+    sorry_count: 0
+  - declaration: SteinGate.OccupancyMask
+    file: lean/SteinGate/Lattice/OccupancyThinned.lean
+    sorry_count: 0
+  - declaration: SteinGate.abs_indicatorCov_le_quarter
+    file: lean/SteinGate/Lattice/Frechet.lean
+    sorry_count: 0
+  - declaration: SteinGate.levy_maximal_inequality
+    file: lean/SteinGate/GineNickl/OttavianiLevy.lean
+    sorry_count: 0
+  - declaration: SteinGate.sum_all_eq_sum_even_add_sum_odd
+    file: lean/SteinGate/CvM/CornerSymmetrization.lean
+    sorry_count: 0
+  - declaration: SteinGate.IsMaximalSolution
+    file: lean/SteinGate/Caratheodory/MaximalSolution.lean
+    sorry_count: 0
+  - declaration: SteinGate.omegaBarSqD_eq_zimmerman_eq3
+    file: lean/SteinGate/CvM/D2ZimmermanFullRegressionTheorem.lean
+    sorry_count: 0
+  - declaration: SteinGate.bkrStat
+    file: lean/SteinGate/CvM/BivariateIndependenceCvM.lean
+    sorry_count: 0
+  - declaration: SteinGate.SharpLcltBound
+    file: lean/SteinGate/LeeYang/LeeYangArcCondition.lean
+    sorry_count: 0
+  - declaration: SteinGate.toroidalShift
+    file: lean/SteinGate/Spatial/ToroidalShiftBootstrap.lean
+    sorry_count: 0
+  - declaration: SteinGate.cvmEigTensor_eigen_eq
+    file: lean/SteinGate/CvM/CvMEigenTensorGeneralD.lean
+    sorry_count: 0
+  - declaration: SteinGate.evenBlock_hasEigenvector
+    file: lean/SteinGate/CvM/CvMEvenBlockIdentification.lean
+    sorry_count: 0
+  - declaration: SteinGate.evenGram_det_sub_smul
+    file: lean/SteinGate/CvM/CvMEvenBlockIdentification.lean
+    sorry_count: 0
+  - declaration: SteinGate.cvmIntegralOperator_cornerMean
+    file: lean/SteinGate/CvM/CvMEvenBlockIdentification.lean
+    sorry_count: 0
+  - declaration: SteinGate.crossOp_one
+    file: lean/SteinGate/CvM/CvMEvenBlockIdentification.lean
+    sorry_count: 0
+  - declaration: SteinGate.cvmCovOperator_maps_closure_sineSpan
+    file: lean/SteinGate/CvM/CvMSineSpanReduction.lean
+    sorry_count: 0
+  - declaration: SteinGate.closure_not_invariant_sineSpan
+    file: lean/SteinGate/CvM/CvMSineSpanReduction.lean
+    sorry_count: 0
+  - declaration: SteinGate.invariant_of_sineSpanDense
+    file: lean/SteinGate/CvM/CvMSineSpanReduction.lean
+    sorry_count: 0
+  - declaration: SteinGate.ambientSecular_odd_ne_zero
+    file: lean/SteinGate/CvM/CvMSineSpanReduction.lean
+    sorry_count: 0
+  - declaration: SteinGate.ambientBlock_eigenvector
+    file: lean/SteinGate/CvM/CvMSineSpanReduction.lean
+    sorry_count: 0
+  - declaration: SteinGate.sineSpanDense_iff
+    file: lean/SteinGate/CvM/CvMSineSpanReduction.lean
+    sorry_count: 0
+  - declaration: SteinGate.norm_sub_partial_sum_sq
+    file: lean/SteinGate/CvM/CvMSineBasisDensity.lean
+    sorry_count: 0
+  - declaration: SteinGate.sineSpanDense
+    file: lean/SteinGate/CvM/CvMSineBasisDensity.lean
+    sorry_count: 0
+  - declaration: SteinGate.tsum_crossMoment_sq
+    file: lean/SteinGate/CvM/CvMSineBasisDensity.lean
+    sorry_count: 0
+  - declaration: SteinGate.invariant_augmentedSpan
+    file: lean/SteinGate/CvM/CvMSineBasisDensity.lean
+    sorry_count: 0
+  - declaration: SteinGate.summable_smul_of_summable_sq_orthonormal
+    file: lean/SteinGate/CvM/CvMAmbientEigenvector.lean
+    sorry_count: 0
+  - declaration: SteinGate.ambientVec
+    file: lean/SteinGate/CvM/CvMAmbientEigenvector.lean
+    sorry_count: 0
+  - declaration: SteinGate.ambientEigenvector
+    file: lean/SteinGate/CvM/CvMAmbientEigenvector.lean
+    sorry_count: 0
+  - declaration: SteinGate.integral_cvmEigTensor_mul
+    file: lean/SteinGate/CvM/CvMTensorGramGeneralD.lean
+    sorry_count: 0
+  - declaration: SteinGate.tensorGram_eq_prod_sub_prod
+    file: lean/SteinGate/CvM/CvMTensorGramGeneralD.lean
+    sorry_count: 0
+  - declaration: SteinGate.tensorGram_even
+    file: lean/SteinGate/CvM/CvMTensorGramGeneralD.lean
+    sorry_count: 0
+  - declaration: SteinGate.discrepancyCov_eq_prod
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMCovariance.lean
+    sorry_count: 0
+  - declaration: SteinGate.covariance_prod_prod
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMCovariance.lean
+    sorry_count: 0
+  - declaration: SteinGate.cvmInd_quadrantIndex
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMTightness.lean
+    sorry_count: 0
+  - declaration: SteinGate.quadrantOscillation_asymptoticEquicontinuity
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMTightness.lean
+    sorry_count: 0
+  - declaration: SteinGate.empiricalProcess_jointIndicator_eq_cvmRawProcess
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMTransport.lean
+    sorry_count: 0
+  - declaration: SteinGate.map_cvmSampleMeasure_finTwoArrow
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMTransport.lean
+    sorry_count: 0
+  - declaration: SteinGate.measure_iidMeasure_eq_cvmSampleMeasure
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMTransport.lean
+    sorry_count: 0
+  - declaration: SteinGate.productQuadrantRatOscillation_asymptoticEquicontinuity
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMTransport.lean
+    sorry_count: 0
+  - declaration: SteinGate.productQuadrantOscillation_asymptoticEquicontinuity
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMTransport.lean
+    sorry_count: 0
+  - declaration: SteinGate.productBridge_eigen
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMKernel.lean
+    sorry_count: 0
+  - declaration: SteinGate.bridgeKernel_hasSum
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMKernel.lean
+    sorry_count: 0
+  - declaration: SteinGate.productBridgeKernel_hasSum
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMKernel.lean
+    sorry_count: 0
+  - declaration: SteinGate.p12_discrepancy_linearization
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMDiscrepancy.lean
+    sorry_count: 0
+  - declaration: SteinGate.p12_discrepancy_sq_decomposition
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMDiscrepancy.lean
+    sorry_count: 0
+  - declaration: SteinGate.p12GridFunctional_tendsto
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMPopulation.lean
+    sorry_count: 0
+  - declaration: SteinGate.abs_cvmRawProcess_le
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMPopulation.lean
+    sorry_count: 0
+  - declaration: SteinGate.fixedRound_quadrantIndex_left
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMPopulation.lean
+    sorry_count: 0
+  - declaration: SteinGate.p12PathDiscrepancy_oscillation_le
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMPopulation.lean
+    sorry_count: 0
+  - declaration: SteinGate.p12_clipped_grid_bound_le_of_measurable
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMPopulation.lean
+    sorry_count: 0
+  - declaration: SteinGate.measurable_p12PathDiscrepancy_raw
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMPopulation.lean
+    sorry_count: 0
+  - declaration: SteinGate.p12_clipped_grid_bound
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMPopulation.lean
+    sorry_count: 0
+  - declaration: SteinGate.abs_integral_clip_sq_sub_le
+    file: lean/SteinGate/CvM/CvMLimitQuadraticConvergence.lean
+    sorry_count: 0
+  - declaration: SteinGate.p12_statPop_pointwise
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMPopulation.lean
+    sorry_count: 0
+  - declaration: SteinGate.measurable_p12Lift
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMPopulation.lean
+    sorry_count: 0
+  - declaration: SteinGate.integrable_p12Lift_sq
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMPopulation.lean
+    sorry_count: 0
+  - declaration: SteinGate.integrable_p12Lift_mul
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMPopulation.lean
+    sorry_count: 0
+  - declaration: SteinGate.integrable_p12Marg_sq_mul
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMPopulation.lean
+    sorry_count: 0
+  - declaration: SteinGate.p12StatPop_decomposition
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMPopulation.lean
+    sorry_count: 0
+  - declaration: SteinGate.p12Lift_abs_le_of_good
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMRemainders.lean
+    sorry_count: 0
+  - declaration: SteinGate.p12_cross_remainder_abs_le
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMRemainders.lean
+    sorry_count: 0
+  - declaration: SteinGate.p12_clip_removal
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMRemainders.lean
+    sorry_count: 0
+  - declaration: SteinGate.cvmLimit_weighted_sum_map_eq
+    file: lean/SteinGate/CvM/CvMKLNormLaw.lean
+    sorry_count: 0
+  - declaration: SteinGate.cvmLimit_integral_weighted_sum_eq
+    file: lean/SteinGate/CvM/CvMKLNormLaw.lean
+    sorry_count: 0
+  - declaration: SteinGate.cvm_normStat_tendsto_infinitePi
+    file: lean/SteinGate/CvM/CvMKLNormLaw.lean
+    sorry_count: 0
+  - declaration: SteinGate.cvmRawProcess_second_moment
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMClipExpectation.lean
+    sorry_count: 0
+  - declaration: SteinGate.cvmRawProcess_fourth_moment_le
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMClipExpectation.lean
+    sorry_count: 0
+  - declaration: SteinGate.p12_uniform_second_moment_holds
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMClipExpectation.lean
+    sorry_count: 0
+  - declaration: SteinGate.p12_clip_removal_expectation
+    file: lean/SteinGate/CvM/BivariateIndependenceCvMClipExpectation.lean
+    sorry_count: 0
+fidelity:
+  divergences: Where the Lean statement generalizes the manuscript's (for example arbitrary dimension
+    d where the paper writes d = 1 or 2), the paper's evidence_map.md records the correspondence. Papers
+    whose configuration is PROPOSED have no submission-ready manuscript.
+review:
+  status: agent-reviewed
+  notes: Each paper passes the academic-paper-reviewer simulation (EIC, three reviewers, Devil's Advocate),
+    the writing-quality check and the citation-integrity check before the author locks it. No independent
+    human referee has reviewed the manuscripts.
+alignment:
+  note: The per-paper evidence_map.md is the authoritative declaration-to-statement map; this block only
+    indexes it.
+  papers:
+  - paper: 1
+    slug: berryesseen
+    evidence_map: preprints/01_berryesseen/evidence_map.md
+    config: preprints/01_berryesseen/paper_configuration_record.md
+    declarations:
+    - charFun_sub_gaussian_le_cubic
+    - charFun_sub_gaussian_le_cubic_symm
+    - latticeInversion
+  - paper: 2
+    slug: leeyang
+    evidence_map: preprints/02_leeyang/evidence_map.md
+    config: preprints/02_leeyang/paper_configuration_record.md
+    declarations:
+    - leeYang_charFun_magnitude_le
+    - leeYang_sharp_rate_bound
+    - leeYang_lclt_pointwise_drift_le
+    - norm_bernoulliFactor_sub_gaussFactor_le
+    - iidOccupancy_sharp_lclt
+  - paper: 3
+    slug: stein_blocking
+    evidence_map: preprints/03_stein_blocking/evidence_map.md
+    config: preprints/03_stein_blocking/paper_configuration_record.md
+    declarations:
+    - eq_gaussianReal_of_stein_identity
+    - tendsto_gaussian_of_steinDefect
+    - stein_blocking_identity
+    - norm_steinDefect_map_le
+    - tendsto_gaussian_of_blocking
+  - paper: 4
+    slug: latticerate
+    evidence_map: preprints/04_latticerate/evidence_map.md
+    config: preprints/04_latticerate/paper_configuration_record.md
+    declarations:
+    - integral_abs_one_sub_le_sqrt
+    - cubic_tail_opt
+    - latticeMass_sub_gaussianDensity_le_blocking
+    - latticeMass_sub_gaussianDensity_le_blocking_sigma
+    - honestRate_tendsto_zero
+    - honest_rate_exponents
+  - paper: 5
+    slug: lattice_zd_functoriality
+    evidence_map: preprints/05_lattice_zd_functoriality/evidence_map.md
+    config: preprints/05_lattice_zd_functoriality/paper_configuration_record.md
+    declarations:
+    - card_ball_le
+    - card_sphere_le
+    - tendsto_gaussian_of_lattice_mixing
+    - theta_d_threshold
+    - zd_blocking_expDecay_radius
+    - bounded_finite_range_clt
+  - paper: 6
+    slug: occupancy_thinned
+    evidence_map: preprints/06_occupancy_thinned/evidence_map.md
+    config: preprints/06_occupancy_thinned/paper_configuration_record.md
+    declarations:
+    - OccupancyMask
+    - occupancyThinnedSum_eq
+    - blockingCLT_occupancyThinned_transfer
+  - paper: 7
+    slug: foundations_integrability
+    evidence_map: preprints/07_foundations_integrability/evidence_map.md
+    config: preprints/07_foundations_integrability/paper_configuration_record.md
+    declarations:
+    - abs_indicatorCov_le_quarter
+    - integrableOn_rpow_mul_log_iff
+    - theorem1_gamma_integrable
+    - alphaMixCoef_le_quarter
+    - abs_cov_le_four_mul_alphaMixCoef
+    - norm_complex_cov_le_of_alphaMixCoef
+    - alpha_of_expDecay
+    - expDecay_covEnvelope_summable
+    - infillCLT_iid
+  - paper: 10
+    slug: ottaviani_donsker_route
+    evidence_map: preprints/08_ottaviani_donsker_route/evidence_map.md
+    config: preprints/08_ottaviani_donsker_route/paper_configuration_record.md
+    declarations:
+    - levy_maximal_inequality
+    - levy_maximal_inequality_two_sided
+    - donsker_of_bracketingEntropy
+    - glivenkoCantelli_of_bracketing
+  - paper: 11
+    slug: multivariate_cvm_csr
+    evidence_map: preprints/09_multivariate_cvm_csr/evidence_map.md
+    config: preprints/09_multivariate_cvm_csr/paper_configuration_record.md
+    declarations:
+    - sum_all_eq_sum_even_add_sum_odd
+    - card_even_corners
+    - zimmermanAvg_eq_avg_chiuLiu
+    - omegaBarSqD_computing_formula
+    - cvmAtCorner_c0_computing_formula
+    - sum_max_eq_sum_odd_mul
+    - omegaBarSqD_eq_zimmerman_eq3
+    - tendsto_multivariateGaussian_edf_allCorners
+  - paper: 12
+    slug: caratheodory_ode
+    evidence_map: preprints/10_caratheodory_ode/evidence_map.md
+    config: preprints/10_caratheodory_ode/paper_configuration_record.md
+    declarations:
+    - IsMaximalSolution
+    - caratheodory_maximal_extension
+    - caratheodory_leaving_compact
+    - peano_caratheodory_existence
+  - paper: 13
+    slug: dependence_robust_cvm
+    evidence_map: preprints/11_dependence_robust_cvm/evidence_map.md
+    config: preprints/11_dependence_robust_cvm/paper_configuration_record.md
+    declarations:
+    - omegaBarSqD_eq_zimmerman_eq3
+    - toroidalShiftBootstrap_size_control
+    - meanShift
+    - local_alternative_expectation
+  - paper: 14
+    slug: bivariate_independence_cvm
+    evidence_map: preprints/12_bivariate_independence_cvm/evidence_map.md
+    config: preprints/12_bivariate_independence_cvm/paper_configuration_record.md
+    declarations:
+    - bkrStat
+    - bkrStat_computing_formula
+    - jointRankCount_eq_min_of_comonotone
+    - rankCountX_add_rankCountY_eq_of_anticomonotone
+    - bkrStat_eq_zero_of_product_ranks
+    - p12Lift_abs_le_of_good
+    - p12_cross_remainder_abs_le
+    - p12_square_remainder_abs_le
+    - p12_clip_removal
+    - cvmLimit_weighted_sum_map_eq
+    - cvmLimit_integral_weighted_sum_eq
+    - cvm_normStat_tendsto_infinitePi
+    - cvmRawProcess_second_moment
+    - p12_uniform_second_moment_holds
+    - p12_clip_removal_expectation
+  - paper: 15
+    slug: leeyang_arc_condition
+    evidence_map: preprints/13_leeyang_arc_condition/evidence_map.md
+    config: preprints/13_leeyang_arc_condition/paper_configuration_record.md
+    declarations:
+    - SharpLcltBound
+    - exists_real_root_of_card_odd
+    - ising_sharp_lclt_of_card_odd
+    - ising_sharp_lclt_cyclic_of_even
+  - paper: 16
+    slug: toroidal_shift_bootstrap
+    evidence_map: preprints/14_toroidal_shift_bootstrap/evidence_map.md
+    config: preprints/14_toroidal_shift_bootstrap/paper_configuration_record.md
+    declarations:
+    - toroidalShift
+    - rank_uniform_of_exchangeable_continuous
+    - toroidalShiftBootstrap_size_control
+    - allStats_rand_no_ties_general_n
+  - paper: 17
+    slug: cvm_origin_invariant_jmva
+    evidence_map: preprints/15_cvm_origin_invariant_jmva/evidence_map.md
+    config: preprints/15_cvm_origin_invariant_jmva/paper_configuration_record.md
+    declarations:
+    - cvmEigTensor_eigen_eq
+    - crossMoment_even_closed_form
+    - secularFunctionN_interlacing
+    - rejectCvM_consistent_full
+    - rejectCvM_consistent_of_dirac
+    - cvmIntegralOperator_cornerMean
+    - cvmIntegralOperator_modeFun
+    - evenGram_eq_diagonal_add_vecMulVec
+    - evenGram_det_sub_smul
+    - evenSecular_tsum
+    - evenBlock_hasEigenvector
+    - cvmCovOperator_maps_closure_sineSpan
+    - closure_not_invariant_sineSpan
+    - invariant_of_sineSpanDense
+    - ambientSecular_odd_ne_zero
+    - ambientBlock_eigenvector
+    - sineSpanDense_iff
+    - sineSpanDense
+    - tsum_crossMoment_sq
+    - invariant_augmentedSpan
+    - ambientVec
+    - ambientEigenvector
+    - integral_cvmEigTensor_mul
+    - tensorGram_eq_prod_sub_prod
+    - tensorGram_odd
+    - tensorGram_even
+acknowledgements: Lean 4, mathlib4, and the tools named in the repository README.
